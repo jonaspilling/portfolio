@@ -833,7 +833,8 @@ function openDeep(deep,view){
   else if(PR.some(p=>p.id===deep)||PAGES[deep])openBrowser(deep,+view||0);else if(OPEN[deep]&&deep!=='ig')OPEN[deep]();else openBrowser('home')}
 const parseHash=()=>decodeURIComponent(location.hash.slice(1)).split('/');
 {const [deep,deepView]=parseHash();
-if(deep){booted=true;$('welcome').classList.add('hide');openDeep(deep,deepView)}
-else if(sessionStorage.getItem('xpBooted'))showWelcome();else{try{sessionStorage.setItem('xpBooted','1')}catch(e){}doBoot()}}
+/* Nach jedem Laden zuerst die Anmeldung; ein Link wie #terrace öffnet sich danach */
+if(deep)pendingDeep=[deep,deepView];
+if(sessionStorage.getItem('xpBooted'))showWelcome();else{try{sessionStorage.setItem('xpBooted','1')}catch(e){}doBoot()}}
 /* Von Hand geänderte Adresse (#terrace, #cmd ...) öffnet das Passende */
-addEventListener('hashchange',()=>{const [deep,view]=parseHash();if(!deep)return;if(!booted){booted=true;$('welcome').classList.add('hide');$('boot').classList.remove('on')}openDeep(deep,view)});
+addEventListener('hashchange',()=>{const [deep,view]=parseHash();if(!deep)return;if(!booted){pendingDeep=[deep,view];return}openDeep(deep,view)});

@@ -5,7 +5,7 @@ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const absU=u=>u&&!u.startsWith('data:')?new URL(u,location.href).href:u;
 const icon=x=>IC[x]||x||'';
 const OPEN={};
-let booted=false;
+let booted=false,pendingDeep=null;
 
 /* ---------- Einstellungen (nur lokal im Browser) ---------- */
 const DEF={wall:'bliss',wallPos:'cover',wallColor:'#3a6ea5',sound:true,vol:60,saver:'projekte',saverMin:4,saverText:'Jonas Pilling · Informatik und Design · Werkstudentenstelle gesucht',
@@ -344,7 +344,7 @@ const boot=$('boot'),wel=$('welcome'),shut=$('shut'),black=$('black');
 function doBoot(){black.classList.remove('on');boot.classList.add('on');wel.classList.add('hide');let done=false;
   const next=()=>{if(done)return;done=true;boot.classList.remove('on');if(!booted)showWelcome()};setTimeout(next,still?400:2600);boot.onclick=next}
 function showWelcome(){wel.classList.remove('hide','gone','hi');wel.querySelector('.hello').textContent='Willkommen';$('login').focus()}
-function login(){snd('start');wel.classList.add('hi');setTimeout(()=>{wel.classList.add('gone');setTimeout(()=>wel.classList.add('hide'),600);booted=true;openBrowser(SET.home);setTimeout(welcomeBalloon,900)},still?100:1200)}
+function login(){snd('start');wel.classList.add('hi');setTimeout(()=>{wel.classList.add('gone');setTimeout(()=>wel.classList.add('hide'),600);booted=true;const d=pendingDeep;pendingDeep=null;d?openDeep(...d):openBrowser(SET.home);setTimeout(welcomeBalloon,900)},still?100:1200)}
 function logoff(){closeStart();Object.values(W).forEach(w=>closeWin(w,true));opened=0;booted=false;history.replaceState(null,'',location.pathname);showWelcome()}
 $('login').onclick=login;
 $('welOff').querySelector('i').innerHTML=IC.power;$('welOff').onclick=()=>powerOff();
