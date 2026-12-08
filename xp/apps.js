@@ -155,7 +155,7 @@ function projectPage(p){
   <div class="pbox"><h4>Details</h4><div><dl>${[...p.f,...p.m].map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div>
   <div class="pbox"><h4>Andere Projekte</h4><div><ul>${PR.filter(x=>x!==p).map(x=>`<li><button data-p="${x.id}">${IC[x.ic]}${esc(x.n)}</button></li>`).join('')}</ul></div></div>
   </aside><div class="pstage">${stage}</div></div>`}
-function aboutPage(){return `<div class="doc"><h1>Über mich</h1><p>Ich baue Websites, schneide Videos und mache Grafik. Meistens fange ich in Figma an und höre erst auf, wenn es im Browser oder im Schnitt läuft.</p>
+function aboutPage(){return `<div class="doc"><h1>Über mich</h1><img src="images/jonas-8bit.png" alt="Jonas Pilling" width="192" height="240" style="float:right;margin:0 0 12px 20px;border:3px double #7a96df;image-rendering:pixelated"><p>Ich baue Websites, schneide Videos und mache Grafik. Meistens fange ich in Figma an und höre erst auf, wenn es im Browser oder im Schnitt läuft.</p>
 <h2>Werdegang</h2><table>${CV.werdegang.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
 <h2>Werkzeuge</h2><p>${esc(CV.werkzeuge)}</p><p><a data-open="software">Alle Werkzeuge in der Systemsteuerung »</a></p>
 <p><a data-open="notepad">Als Textdatei öffnen</a> · <a data-p="lebenslauf">Lebenslauf</a> · <a data-p="kontakt">Kontakt »</a></p></div>`}

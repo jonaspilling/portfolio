@@ -65,7 +65,7 @@ svg{display:block}
 .powbtn{display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;font-size:13px;cursor:var(--cur-hand),pointer}
 .powbtn i{width:26px;height:26px;border-radius:5px;border:1px solid #fff;display:grid;place-items:center;background:linear-gradient(#f3916a,#dc4a17 55%,#c23a0c)}
 .powbtn i svg{width:16px;height:16px}
-.pic{display:grid;place-items:center;color:#fff;font:bold 20px 'Trebuchet MS',sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.45);position:relative;overflow:hidden;background:var(--pic,linear-gradient(135deg,#ffb35c,#f0701f 50%,#a8360b))}
+.pic{image-rendering:pixelated;display:grid;place-items:center;color:#fff;font:bold 20px 'Trebuchet MS',sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.45);position:relative;overflow:hidden;background:var(--pic,linear-gradient(135deg,#ffb35c,#f0701f 50%,#a8360b))}
 .pic::after{content:'';position:absolute;left:-20%;top:-60%;width:140%;height:100%;background:rgba(255,255,255,.22);border-radius:50%}
 .pic svg{width:70%;height:70%;position:relative;z-index:1}
 

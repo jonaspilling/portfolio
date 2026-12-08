@@ -166,7 +166,7 @@ function msgbox(title,text,ic='info',btns=[['OK']]){
 }
 
 /* ---------- Benutzerbild ---------- */
-const UPICS=[{n:'Initialen',bg:'linear-gradient(135deg,#ffb35c,#f0701f 50%,#a8360b)',t:'JP'},{n:'Stadion',bg:'linear-gradient(135deg,#9be38a,#2f9a2f 55%,#155f15)',ic:'stadium'},
+const UPICS=[{n:'Foto',bg:"url('../images/jonas-8bit.png') center 12%/cover no-repeat",t:''},{n:'Initialen',bg:'linear-gradient(135deg,#ffb35c,#f0701f 50%,#a8360b)',t:'JP'},{n:'Stadion',bg:'linear-gradient(135deg,#9be38a,#2f9a2f 55%,#155f15)',ic:'stadium'},
   {n:'Zug',bg:'linear-gradient(135deg,#a8cdff,#2c63d8 55%,#13348c)',ic:'map'},{n:'Sticker',bg:'linear-gradient(135deg,#ffb0a6,#d8312c 55%,#7a1010)',ic:'shirt'},
   {n:'Plakat',bg:'linear-gradient(135deg,#fff3a6,#f0c419 55%,#9a7006)',ic:'poster'},{n:'Lupe',bg:'linear-gradient(135deg,#ddd0ff,#7a5ad8 55%,#3d2690)',ic:'tree'}];
 function renderPics(){const u=UPICS[SET.pic]||UPICS[0];document.querySelectorAll('.upic').forEach(el=>{el.style.setProperty('--pic',u.bg);el.innerHTML=u.ic?IC[u.ic]:u.t})}
