@@ -1,0 +1,10 @@
+/* Demo-Hinweise: Kasse und Rechtstexte sind in der Demo aus */
+(function(){
+  const css=document.createElement('style');css.textContent='.kk-demo-badge{position:fixed;left:12px;bottom:12px;z-index:99999;background:#ff2a00;color:#fff;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;padding:8px 10px;border:2px solid #000;box-shadow:3px 3px 0 #000;text-transform:uppercase}.kk-demo-modal{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}.kk-demo-modal div{background:#f0f0e8;border:3px solid #000;box-shadow:6px 6px 0 #000;max-width:420px;padding:24px;font:500 15px/1.5 Inter,system-ui,sans-serif;color:#000}.kk-demo-modal b{display:block;font:900 22px/1.1 "Klebekunst Headline",Inter,sans-serif;margin-bottom:10px;text-transform:uppercase}.kk-demo-modal button{margin-top:16px;background:#000;color:#fff;border:0;padding:10px 14px;font:800 13px Inter,sans-serif;cursor:pointer;text-transform:uppercase}';document.head.append(css);
+  const badge=document.createElement('div');badge.className='kk-demo-badge';badge.textContent='Demo · es wird nichts bestellt';document.body.append(badge);
+  function modal(t,txt){const m=document.createElement('div');m.className='kk-demo-modal';m.innerHTML='<div><b></b><p></p><button type="button">Weiter stöbern</button></div>';m.querySelector('b').textContent=t;m.querySelector('p').textContent=txt;m.addEventListener('click',e=>{if(e.target===m||e.target.tagName==='BUTTON')m.remove()});document.body.append(m)}
+  document.addEventListener('click',e=>{
+    const c=e.target.closest('[data-demo-checkout]');if(c){e.preventDefault();modal('Zur Kasse','Im echten Shop geht es hier zur Kasse mit Adresse, Gutschein und PayPal. In der Demo endet der Kauf an dieser Stelle. Probier im Warenkorb ruhig die Mengen aus.');return}
+    const o=e.target.closest('[data-demo-off]');if(o){e.preventDefault();modal(o.dataset.demoOff,'Die Rechtstexte gehören zum echten Shop und sind in der Demo nicht eingebunden.')}
+  });
+})();

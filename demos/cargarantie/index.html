@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cargarantie · Fraud-Prüfung</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar">
+  <button class="brand" id="home" title="Anderen Report wählen"><img src="logo.png" alt="">Cargarantie <span>Fraud-Prüfung</span></button>
+  <span id="fileChip" class="file-chip"></span>
+</header>
+
+<main>
+  <!-- Start -->
+  <section id="screen-start" class="screen active">
+    <h1>Schadensreport prüfen</h1>
+    <p class="lede">Report auswählen – die Engine markiert auffällige Schadenpositionen, du gibst je Fahrzeug ein Urteil ab.</p>
+    <div id="fileList" class="files"></div>
+    <label id="drop" class="drop">
+      <input id="upload" type="file" accept=".xlsx" hidden>
+      <b>Eigene .xlsx hochladen</b> <span>– hierher ziehen oder klicken</span>
+    </label>
+  </section>
+
+  <!-- Laden -->
+  <section id="screen-load" class="screen">
+    <div class="loading">
+      <div class="spinner"></div>
+      <h2 id="loadFile">–</h2>
+      <p><span id="loadStage">Report wird eingelesen</span> · <span id="elapsed">0</span> s</p>
+      <div id="loadErr" class="load-err"></div>
+    </div>
+  </section>
+
+  <!-- Ergebnis -->
+  <nav id="tabs" class="tabs" hidden>
+    <button data-tab="list" class="on">Verdachtsfälle</button>
+    <button data-tab="dealers">Händler</button>
+  </nav>
+
+  <section id="screen-list" class="screen">
+    <div id="summary" class="summary"></div>
+    <div class="tools">
+      <input id="q" class="search" placeholder="Suche nach VIN, GPNR, Bauteil, Händler …" autocomplete="off">
+      <div class="seg" id="seg">
+        <button data-f="open" class="on">Offen</button><button data-f="done">Geprüft</button><button data-f="all">Alle</button>
+      </div>
+    </div>
+    <div class="filters">
+      <div id="cats" class="cats"></div>
+      <div class="ranges">
+        <label>Betrag ab <input id="eMin" type="number" min="0" placeholder="€"></label>
+        <label>bis <input id="eMax" type="number" min="0" placeholder="€"></label>
+        <label>Score ab <input id="sMin" type="number" min="0" max="100" placeholder="0"></label>
+        <button id="fReset" class="link" hidden>Filter zurücksetzen</button>
+        <span class="hint">Shift-Klick auf eine Spalte: zusätzlich sortieren</span>
+      </div>
+    </div>
+    <div class="table">
+      <div class="row th" id="cHead"><span><input type="checkbox" id="selAll" title="Alle sichtbaren auswählen"></span><span data-s="score">Score</span><span data-s="vin">Fahrzeug (VIN)</span><span data-s="bt">Bauteil</span><span data-s="hd">Händler</span><span data-s="ts">Datum</span><span class="r" data-s="eur">Betrag</span><span data-s="v">Urteil</span></div>
+      <div id="rows"></div>
+    </div>
+    <button id="more" class="more" hidden>Weitere anzeigen</button>
+    <div id="selbar" class="selbar" hidden>
+      <b id="selCount">0</b><span> Fälle ausgewählt</span>
+      <button id="selClear" class="link light">Auswahl aufheben</button>
+      <button id="export" class="primary">Als Excel exportieren</button>
+    </div>
+  </section>
+
+  <!-- Händler -->
+  <section id="screen-dealers" class="screen">
+    <div id="dSummary" class="summary"></div>
+    <div class="tools">
+      <input id="dq" class="search" placeholder="Händlernummer suchen …" autocomplete="off">
+      <select id="dBt" class="search sel-cat" title="Händler nach einem bestimmten Bauteil vergleichen"></select>
+      <button id="dAllFlag" class="more tool-btn" title="Alle auffälligen Händler auswählen">Alle auffälligen auswählen</button>
+      <div class="seg" id="dseg">
+        <button data-f="flag" class="on">Auffällig</button><button data-f="all">Alle</button>
+      </div>
+    </div>
+    <div class="table" id="dTable">
+      <div class="row dth th" id="dHead"></div>
+      <div id="dRows"></div>
+    </div>
+    <div class="table" id="btCheck" hidden>
+      <div class="row btrow th"><span>Händler</span><span>Anzahl</span><span>Anteil beim Händler</span><span>Häufigkeit</span><span>Ø Betrag</span><span>Verdachtsfälle</span><span>Wiederholt</span><span></span></div>
+      <div id="btRows"></div>
+    </div>
+    <button id="dMore" class="more" hidden>Weitere anzeigen</button>
+    <div id="dselbar" class="selbar" hidden>
+      <b id="dselCount">0</b><span> Händler ausgewählt</span>
+      <button id="dselClear" class="link light">Auswahl aufheben</button>
+      <button id="dexport" class="primary">Profile als Excel exportieren</button>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="demo-api.js"></script>
+<script src="app.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:9999;background:#13334f;color:#fff;font:600 11px/1 system-ui,sans-serif;letter-spacing:.05em;padding:8px 10px;border-radius:6px;text-transform:uppercase">Demo · alle Fälle ausgedacht</div>
+</body>
+</html>

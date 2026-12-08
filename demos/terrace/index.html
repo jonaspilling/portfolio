@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Terrace: meine besuchten Stadien auf einer interaktiven Karte, von Frankfurt bis Innsbruck, mit Eindrücken aus Kurven und Gästeblöcken.">
+    <meta name="theme-color" content="#f3f0e8">
+    <title>Terrace — Meine Stadionbesuche</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'%3E%3Cg%20fill='none'%20stroke-width='4.6'%20stroke-linecap='round'%3E%3Cpath%20d='M3%2033a17%2017%200%200%201%2034%200'%20stroke='%23e1262c'/%3E%3Cpath%20d='M9.5%2033a10.5%2010.5%200%200%201%2021%200'%20stroke='%23ffb020'/%3E%3Cpath%20d='M15.5%2033a4.5%204.5%200%200%201%209%200'%20stroke='%230f1a24'/%3E%3C/g%3E%3Ccircle%20cx='20'%20cy='33'%20r='2.6'%20fill='%231b8fe0'/%3E%3C/svg%3E" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500..900&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="css/style.css?v=40">
+</head>
+<body>
+    <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".5" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient><linearGradient id="tgl" gradientUnits="userSpaceOnUse" x1="4" y1="36" x2="36" y2="8"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".5" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs></svg>
+    <a class="skip-link" href="#main">Zum Inhalt springen</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="index.html" aria-label="Terrace — Startseite">
+                <span class="brand-mark"><svg class="logo-svg" viewBox="0 12 40 26" aria-hidden="true" focusable="false"><path class="logo-arc logo-arc-1" d="M3 33a17 17 0 0 1 34 0"/><path class="logo-arc logo-arc-2" d="M9.5 33a10.5 10.5 0 0 1 21 0"/><path class="logo-arc logo-arc-3" d="M15.5 33a4.5 4.5 0 0 1 9 0"/><circle class="logo-dot" cx="20" cy="33" r="2.6"/></svg></span>
+                <span class="brand-name">terrace</span>
+            </a>
+            <div class="header-actions">
+                <nav aria-label="Hauptnavigation">
+                    <ul>
+                        <li><a href="index.html" class="active" aria-current="page">Sammlung</a></li>
+                        <li><a href="contact.html">Kontakt</a></li>
+                    </ul>
+                </nav>
+                <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dunkles Design aktivieren" aria-pressed="false" title="Dunkles Design aktivieren">
+                    <svg class="theme-icon theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                        <path d="M20.2 15.2A8.3 8.3 0 0 1 8.8 3.8 8.4 8.4 0 1 0 20.2 15.2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                    <svg class="theme-icon theme-icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"></circle>
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                    </svg>
+                    <span class="theme-toggle-label">Dunkel</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="map-hero" aria-labelledby="page-title">
+        <div id="stadium-map" class="stadium-map" role="region" aria-label="Interaktive Karte aller besuchten Stadien">
+            <p class="map-fallback">Die Karte wird geladen&hellip; Ohne Internetverbindung steht sie nicht zur Verfügung.</p>
+        </div>
+
+        <div class="hero-hud">
+            <div class="hero-title glass">
+                <p class="eyebrow">Groundhopping-Atlas</p>
+                <h1 id="page-title">Jede Kurve <em>ein Pin.</em></h1>
+                <dl class="hero-stats" aria-label="Die Sammlung in Zahlen">
+                    <div><dt>Stadien</dt><dd><strong id="stadium-count" data-count-to="12" data-pad="2">12</strong></dd></div>
+                    <div><dt>Plätze gesamt</dt><dd><strong data-count-to="382727" id="stat-capacity">382.727</strong></dd></div>
+                    <div><dt>Länder</dt><dd><strong data-count-to="2" id="stat-countries">2</strong></dd></div>
+                    <div><dt>Weitester Weg <span class="stat-pair" id="stat-distance-pair"></span></dt><dd><strong data-count-to="600" id="stat-distance">600</strong><small>km</small></dd></div>
+                </dl>
+            </div>
+
+            <aside class="map-preview glass" id="map-preview" aria-label="Vorschau des gewählten Stadions" aria-live="polite" inert>
+                <button class="preview-close" id="preview-close" type="button" aria-label="Vorschau schließen">&times;</button>
+                <figure class="preview-img"><img id="preview-img" src="" alt="" width="400" height="300"></figure>
+                <div class="preview-body">
+                    <p class="preview-meta" id="preview-meta"></p>
+                    <h2 class="preview-title" id="preview-title"></h2>
+                    <p class="preview-club" id="preview-club"></p>
+                    <p class="preview-cap"><strong id="preview-cap"></strong> Plätze</p>
+                    <div class="preview-actions">
+                        <button class="preview-btn" id="preview-jump" type="button">Zur Karte springen</button>
+                        <a class="preview-btn preview-btn-ghost" id="preview-link" href="#">Zur Detailseite</a>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="map-filter" id="map-filter">
+                <button class="map-filter-btn glass" id="map-filter-btn" type="button" aria-label="Karte nach Kategorie filtern" aria-expanded="false" aria-controls="map-filter-panel" title="Filter">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8Z"/></svg>
+                    <span class="map-filter-dot" aria-hidden="true"></span>
+                </button>
+                <div class="map-filter-panel glass" id="map-filter-panel" role="group" aria-label="Karte nach Kategorie filtern" inert>
+                    <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">Alle <span>12</span></button>
+                    <button class="filter-chip" type="button" data-filter="bundesliga" aria-pressed="false">Bundesliga <span>7</span></button>
+                    <button class="filter-chip" type="button" data-filter="international" aria-pressed="false">International <span>3</span></button>
+                    <button class="filter-chip" type="button" data-filter="amateur" aria-pressed="false">Amateur <span>4</span></button>
+                </div>
+            </div>
+
+            <p class="map-hint glass" id="map-hint" aria-hidden="true">Zum Zoomen mit dem Mausrad zuerst auf die Karte klicken</p>
+
+            <a class="scroll-cue glass" href="#collection-title">Alle Stadien entdecken<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+        </div>
+    </section>
+
+    <main id="main" class="page-home">
+        <section class="collection" aria-labelledby="collection-title">
+            <div class="collection-heading">
+                <div>
+                    <p class="section-kicker">Spieltag für Spieltag</p>
+                    <h2 id="collection-title">Meine Besuche</h2>
+                </div>
+                <div class="heading-side">
+                    <p class="lead">Hier halte ich meine Stadionbesuche fest: wo ich stand, was mir aufgefallen ist und wie der Spieltag war.</p>
+                    <p id="result-count" class="result-count" role="status" aria-live="polite">12 Stadien</p>
+                </div>
+            </div>
+
+            <div class="collection-tools">
+                <div class="filter-selection" role="group" aria-label="Nach Kategorie filtern">
+                    <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">Alle <span>12</span></button>
+                    <button class="filter-chip" type="button" data-filter="bundesliga" aria-pressed="false">Bundesliga <span>7</span></button>
+                    <button class="filter-chip" type="button" data-filter="international" aria-pressed="false">International <span>3</span></button>
+                    <button class="filter-chip" type="button" data-filter="amateur" aria-pressed="false">Amateur <span>4</span></button>
+                </div>
+                <label class="search-field">
+                    <span class="visually-hidden">Stadion oder Verein suchen</span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                        <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                        <path d="m16 16 4.2 4.2"></path>
+                    </svg>
+                    <input id="stadium-search" type="search" placeholder="Stadion oder Verein suchen" autocomplete="off">
+                </label>
+            </div>
+
+            <section class="card-grid" id="stadium-list" aria-label="Besuchte Stadien">
+                <article class="card" id="stadion-waldstadion" data-category="bundesliga" data-search="waldstadion frankfurt eintracht frankfurt" data-lat="50.0686" data-lng="8.6455" data-capacity="58000" data-rating="5" data-country="Deutschland" data-city="Frankfurt">
+                    <figure class="card-image">
+                        <img src="images/waldstadion.jpeg" alt="Blick auf das Waldstadion Frankfurt" loading="lazy" width="1024" height="576">
+                        <span class="category-label"><svg class="stand" viewBox="0 0 24 17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 14h20l-1.2-3H3.2Z"/><path d="M3.6 10h16.8l-1.2-3H4.8Z"/><path d="M5 6h14l-1.2-3H6.2Z"/><rect x="2" y="15.2" width="20" height="1.4" rx=".7"/></svg>Bundesliga</span>
+                    </figure>
+                    <div class="card-content">
+                        <h3>Waldstadion Frankfurt</h3>
+                        <p class="club"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Z"/><path d="m9 11.8 2.2 2.2 3.8-4"/></svg>Eintracht Frankfurt</p>
+                        <ul class="facts-preview">
+                            <li class="fact-cap">
+                                <strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg>Kapazität</strong><span>58.000</span>
+                                <div class="cap-bar" role="img" aria-label="77 % der Kapazität des größten Stadions der Sammlung" style="--cap:0.7731"><span></span></div>
+                            </li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 0 4 13.5V16a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 16v-2.5a2.5 2.5 0 0 1 0-5V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5Z"/><path d="M14 5v12.5" stroke-dasharray="2 2.4"/></svg>Bereich</strong><span>Heim-Steher · Nordwestkurve</span></li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8-4.3-4.1 5.9-.9Z"/></svg>Bewertung</strong><span class="rating" role="img" aria-label="5 von 5 Sternen">★★★★★</span></li>
+                        </ul>
+                        <a href="items/waldstadion.html" class="card-link">Zum Stadionprofil<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="card" id="stadion-tivoli" data-category="international" data-search="tivoli stadion innsbruck tirol fc wacker" data-lat="47.256008" data-lng="11.411177" data-capacity="16000" data-rating="4" data-country="Österreich" data-city="Innsbruck">
+                    <figure class="card-image">
+                        <img src="images/tivoli.jpeg" alt="Tivoli Stadion Tirol in Innsbruck" loading="lazy" width="1024" height="683">
+                        <span class="category-label"><svg class="stand" viewBox="0 0 24 17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 14h20l-1.4-4.5H3.4Z"/><path d="M4 8.5h16l-1.4-4.5H5.4Z"/><rect x="2" y="15.2" width="20" height="1.4" rx=".7"/></svg>International</span>
+                    </figure>
+                    <div class="card-content">
+                        <h3>Tivoli Stadion Innsbruck</h3>
+                        <p class="club"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Z"/><path d="m9 11.8 2.2 2.2 3.8-4"/></svg>FC Wacker Innsbruck</p>
+                        <ul class="facts-preview">
+                            <li class="fact-cap">
+                                <strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg>Kapazität</strong><span>16.000</span>
+                                <div class="cap-bar" role="img" aria-label="21 % der Kapazität des größten Stadions der Sammlung" style="--cap:0.2133"><span></span></div>
+                            </li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 0 4 13.5V16a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 16v-2.5a2.5 2.5 0 0 1 0-5V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5Z"/><path d="M14 5v12.5" stroke-dasharray="2 2.4"/></svg>Bereich</strong><span>Heim-Steher · Tivoli Nord</span></li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8-4.3-4.1 5.9-.9Z"/></svg>Bewertung</strong><span class="rating" role="img" aria-label="4 von 5 Sternen">★★★★☆</span></li>
+                        </ul>
+                        <a href="items/tivoli.html" class="card-link">Zum Stadionprofil<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="card" id="stadion-alfred-kunze-sportpark" data-category="amateur" data-search="alfred kunze sportpark leipzig bsg chemie" data-lat="51.358256" data-lng="12.307665" data-capacity="4999" data-rating="4" data-country="Deutschland" data-city="Leipzig">
+                    <figure class="card-image">
+                        <img src="images/alfred-kunze-sportpark.jpg" alt="Alfred-Kunze-Sportpark in Leipzig" loading="lazy" width="1024" height="603">
+                        <span class="category-label"><svg class="stand" viewBox="0 0 24 17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 14h20l-1.6-6H3.6Z"/><rect x="2" y="15.2" width="20" height="1.4" rx=".7"/></svg>Amateur</span>
+                    </figure>
+                    <div class="card-content">
+                        <h3>Alfred-Kunze-Sportpark</h3>
+                        <p class="club"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Z"/><path d="m9 11.8 2.2 2.2 3.8-4"/></svg>BSG Chemie Leipzig</p>
+                        <ul class="facts-preview">
+                            <li class="fact-cap">
+                                <strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg>Kapazität</strong><span>4.999</span>
+                                <div class="cap-bar" role="img" aria-label="7 % der Kapazität des größten Stadions der Sammlung" style="--cap:0.0666"><span></span></div>
+                            </li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 0 4 13.5V16a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 16v-2.5a2.5 2.5 0 0 1 0-5V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5Z"/><path d="M14 5v12.5" stroke-dasharray="2 2.4"/></svg>Bereich</strong><span>Heim-Steher · Nord-Damm</span></li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8-4.3-4.1 5.9-.9Z"/></svg>Bewertung</strong><span class="rating" role="img" aria-label="4 von 5 Sternen">★★★★☆</span></li>
+                        </ul>
+                        <a href="items/alfred-kunze-sportpark.html" class="card-link">Zum Stadionprofil<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="card" id="stadion-andreas-wimmer-arena" data-category="amateur international" data-search="andreas wimmer arena kuchl sv" data-lat="47.6297" data-lng="13.1536" data-capacity="1500" data-rating="2" data-country="Österreich" data-city="Kuchl">
+                    <figure class="card-image">
+                        <img src="images/andreas-wimmer-arena.jpg" alt="Andreas Wimmer Arena in Kuchl" loading="lazy" width="595" height="248">
+                        <span class="category-label"><svg class="stand" viewBox="0 0 24 17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 14h20l-1.6-6H3.6Z"/><rect x="2" y="15.2" width="20" height="1.4" rx=".7"/></svg>Amateur · International</span>
+                    </figure>
+                    <div class="card-content">
+                        <h3>Andreas Wimmer Arena</h3>
+                        <p class="club"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Z"/><path d="m9 11.8 2.2 2.2 3.8-4"/></svg>SV Kuchl</p>
+                        <ul class="facts-preview">
+                            <li class="fact-cap">
+                                <strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg>Kapazität</strong><span>1.500</span>
+                                <div class="cap-bar" role="img" aria-label="2 % der Kapazität des größten Stadions der Sammlung" style="--cap:0.02"><span></span></div>
+                            </li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 0 4 13.5V16a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 16v-2.5a2.5 2.5 0 0 1 0-5V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5Z"/><path d="M14 5v12.5" stroke-dasharray="2 2.4"/></svg>Bereich</strong><span>Auswärtsblock</span></li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8-4.3-4.1 5.9-.9Z"/></svg>Bewertung</strong><span class="rating" role="img" aria-label="2 von 5 Sternen">★★☆☆☆</span></li>
+                        </ul>
+                        <a href="items/andreas-wimmer-arena.html" class="card-link">Zum Stadionprofil<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="card" id="stadion-veltins-arena" data-category="bundesliga" data-search="veltins arena gelsenkirchen schalke 04" data-lat="51.5546" data-lng="7.0679" data-capacity="62271" data-rating="1" data-country="Deutschland" data-city="Gelsenkirchen">
+                    <figure class="card-image">
+                        <img src="images/veltins-arena.jpeg" alt="Veltins-Arena in Gelsenkirchen" loading="lazy" width="1170" height="1034">
+                        <span class="category-label"><svg class="stand" viewBox="0 0 24 17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 14h20l-1.2-3H3.2Z"/><path d="M3.6 10h16.8l-1.2-3H4.8Z"/><path d="M5 6h14l-1.2-3H6.2Z"/><rect x="2" y="15.2" width="20" height="1.4" rx=".7"/></svg>Bundesliga</span>
+                    </figure>
+                    <div class="card-content">
+                        <h3>Veltins-Arena</h3>
+                        <p class="club"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Z"/><path d="m9 11.8 2.2 2.2 3.8-4"/></svg>FC Schalke 04</p>
+                        <ul class="facts-preview">
+                            <li class="fact-cap">
+                                <strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg>Kapazität</strong><span>62.271</span>
+                                <div class="cap-bar" role="img" aria-label="83 % der Kapazität des größten Stadions der Sammlung" style="--cap:0.83"><span></span></div>
+                            </li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 0 4 13.5V16a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 16v-2.5a2.5 2.5 0 0 1 0-5V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5Z"/><path d="M14 5v12.5" stroke-dasharray="2 2.4"/></svg>Bereich</strong><span>Auswärtsblock</span></li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8-4.3-4.1 5.9-.9Z"/></svg>Bewertung</strong><span class="rating" role="img" aria-label="1 von 5 Sternen">★☆☆☆☆</span></li>
+                        </ul>
+                        <a href="items/veltins-arena.html" class="card-link">Zum Stadionprofil<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="card" id="stadion-allianz-arena" data-category="bundesliga" data-search="allianz arena münchen bayern" data-lat="48.2188" data-lng="11.6247" data-capacity="75024" data-rating="0" data-country="Deutschland" data-city="München">
+                    <figure class="card-image">
+                        <img src="images/allianz-arena.jpeg" alt="Allianz Arena in München" loading="lazy" width="1170" height="1034">
+                        <span class="category-label"><svg class="stand" viewBox="0 0 24 17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 14h20l-1.2-3H3.2Z"/><path d="M3.6 10h16.8l-1.2-3H4.8Z"/><path d="M5 6h14l-1.2-3H6.2Z"/><rect x="2" y="15.2" width="20" height="1.4" rx=".7"/></svg>Bundesliga</span>
+                    </figure>
+                    <div class="card-content">
+                        <h3>Allianz Arena</h3>
+                        <p class="club"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Z"/><path d="m9 11.8 2.2 2.2 3.8-4"/></svg>FC Bayern München</p>
+                        <ul class="facts-preview">
+                            <li class="fact-cap">
+                                <strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg>Kapazität</strong><span>75.024</span>
+                                <div class="cap-bar" role="img" aria-label="100 % der Kapazität des größten Stadions der Sammlung" style="--cap:1.0"><span></span></div>
+                            </li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 0 4 13.5V16a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 16v-2.5a2.5 2.5 0 0 1 0-5V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5Z"/><path d="M14 5v12.5" stroke-dasharray="2 2.4"/></svg>Bereich</strong><span>Auswärtsblock</span></li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8-4.3-4.1 5.9-.9Z"/></svg>Bewertung</strong><span class="rating" role="img" aria-label="0 von 5 Sternen">☆☆☆☆☆</span></li>
+                        </ul>
+                        <a href="items/allianz-arena.html" class="card-link">Zum Stadionprofil<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="card" id="stadion-hans-ludwig-stadion" data-category="international amateur" data-search="hans ludwig stadion wals sv wals grünau" data-lat="47.789698" data-lng="12.955453" data-capacity="1800" data-rating="4" data-country="Österreich" data-city="Wals">
+                    <figure class="card-image">
+                        <img src="images/hans-ludwig-stadion.jpeg" alt="Hans-Ludwig-Stadion in Wals" loading="lazy" width="1170" height="911">
+                        <span class="category-label"><svg class="stand" viewBox="0 0 24 17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 14h20l-1.6-6H3.6Z"/><rect x="2" y="15.2" width="20" height="1.4" rx=".7"/></svg>International · Amateur</span>
+                    </figure>
+                    <div class="card-content">
+                        <h3>Hans-Ludwig-Stadion</h3>
+                        <p class="club"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Z"/><path d="m9 11.8 2.2 2.2 3.8-4"/></svg>SV Wals-Grünau</p>
+                        <ul class="facts-preview">
+                            <li class="fact-cap">
+                                <strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg>Kapazität</strong><span>1.800</span>
+                                <div class="cap-bar" role="img" aria-label="2 % der Kapazität des größten Stadions der Sammlung" style="--cap:0.024"><span></span></div>
+                            </li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 0 4 13.5V16a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 16v-2.5a2.5 2.5 0 0 1 0-5V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5Z"/><path d="M14 5v12.5" stroke-dasharray="2 2.4"/></svg>Bereich</strong><span>Auswärtsblock</span></li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8-4.3-4.1 5.9-.9Z"/></svg>Bewertung</strong><span class="rating" role="img" aria-label="4 von 5 Sternen">★★★★☆</span></li>
+                        </ul>
+                        <a href="items/hans-ludwig-stadion.html" class="card-link">Zum Stadionprofil<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="card" id="stadion-wwk-arena" data-category="bundesliga" data-search="wwk arena augsburg fc" data-lat="48.3231" data-lng="10.8861" data-capacity="30660" data-rating="4" data-country="Deutschland" data-city="Augsburg">
+                    <figure class="card-image">
+                        <img src="images/wwk-arena.jpeg" alt="WWK-Arena in Augsburg" loading="lazy" width="1170" height="1021">
+                        <span class="category-label"><svg class="stand" viewBox="0 0 24 17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 14h20l-1.2-3H3.2Z"/><path d="M3.6 10h16.8l-1.2-3H4.8Z"/><path d="M5 6h14l-1.2-3H6.2Z"/><rect x="2" y="15.2" width="20" height="1.4" rx=".7"/></svg>Bundesliga</span>
+                    </figure>
+                    <div class="card-content">
+                        <h3>WWK-Arena</h3>
+                        <p class="club"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Z"/><path d="m9 11.8 2.2 2.2 3.8-4"/></svg>FC Augsburg</p>
+                        <ul class="facts-preview">
+                            <li class="fact-cap">
+                                <strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg>Kapazität</strong><span>30.660</span>
+                                <div class="cap-bar" role="img" aria-label="41 % der Kapazität des größten Stadions der Sammlung" style="--cap:0.4087"><span></span></div>
+                            </li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 0 4 13.5V16a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 16v-2.5a2.5 2.5 0 0 1 0-5V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5Z"/><path d="M14 5v12.5" stroke-dasharray="2 2.4"/></svg>Bereich</strong><span>Auswärtsblock &amp; Heimbereich</span></li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8-4.3-4.1 5.9-.9Z"/></svg>Bewertung</strong><span class="rating" role="img" aria-label="4 von 5 Sternen">★★★★☆</span></li>
+                        </ul>
+                        <a href="items/wwk-arena.html" class="card-link">Zum Stadionprofil<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="card" id="stadion-sportpark-höhenberg" data-category="amateur" data-search="sportpark höhenberg köln viktoria" data-lat="50.9378" data-lng="7.0386" data-capacity="8343" data-rating="2" data-country="Deutschland" data-city="Köln">
+                    <figure class="card-image">
+                        <img src="images/sportpark-höhenberg.jpg" alt="Sportpark Höhenberg in Köln" loading="lazy" width="940" height="626">
+                        <span class="category-label"><svg class="stand" viewBox="0 0 24 17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 14h20l-1.6-6H3.6Z"/><rect x="2" y="15.2" width="20" height="1.4" rx=".7"/></svg>Amateur</span>
+                    </figure>
+                    <div class="card-content">
+                        <h3>Sportpark Höhenberg</h3>
+                        <p class="club"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Z"/><path d="m9 11.8 2.2 2.2 3.8-4"/></svg>Viktoria Köln</p>
+                        <ul class="facts-preview">
+                            <li class="fact-cap">
+                                <strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg>Kapazität</strong><span>8.343</span>
+                                <div class="cap-bar" role="img" aria-label="11 % der Kapazität des größten Stadions der Sammlung" style="--cap:0.1112"><span></span></div>
+                            </li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 0 4 13.5V16a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 16v-2.5a2.5 2.5 0 0 1 0-5V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5Z"/><path d="M14 5v12.5" stroke-dasharray="2 2.4"/></svg>Bereich</strong><span>Auswärtsblock</span></li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8-4.3-4.1 5.9-.9Z"/></svg>Bewertung</strong><span class="rating" role="img" aria-label="2 von 5 Sternen">★★☆☆☆</span></li>
+                        </ul>
+                        <a href="items/sportpark-höhenberg.html" class="card-link">Zum Stadionprofil<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="card" id="stadion-olympiastadion-berlin" data-category="bundesliga" data-search="olympiastadion berlin hertha bsc" data-lat="52.5146" data-lng="13.2398" data-capacity="74475" data-rating="2" data-country="Deutschland" data-city="Berlin">
+                    <figure class="card-image">
+                        <img src="images/olympiastadion-berlin.jpeg" alt="Olympiastadion Berlin" loading="lazy" width="2000" height="834">
+                        <span class="category-label"><svg class="stand" viewBox="0 0 24 17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 14h20l-1.2-3H3.2Z"/><path d="M3.6 10h16.8l-1.2-3H4.8Z"/><path d="M5 6h14l-1.2-3H6.2Z"/><rect x="2" y="15.2" width="20" height="1.4" rx=".7"/></svg>Bundesliga</span>
+                    </figure>
+                    <div class="card-content">
+                        <h3>Olympiastadion Berlin</h3>
+                        <p class="club"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Z"/><path d="m9 11.8 2.2 2.2 3.8-4"/></svg>Hertha BSC</p>
+                        <ul class="facts-preview">
+                            <li class="fact-cap">
+                                <strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg>Kapazität</strong><span>74.475</span>
+                                <div class="cap-bar" role="img" aria-label="99 % der Kapazität des größten Stadions der Sammlung" style="--cap:0.9927"><span></span></div>
+                            </li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 0 4 13.5V16a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 16v-2.5a2.5 2.5 0 0 1 0-5V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5Z"/><path d="M14 5v12.5" stroke-dasharray="2 2.4"/></svg>Bereich</strong><span>Neutraler Sitzplatz</span></li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8-4.3-4.1 5.9-.9Z"/></svg>Bewertung</strong><span class="rating" role="img" aria-label="2 von 5 Sternen">★★☆☆☆</span></li>
+                        </ul>
+                        <a href="items/olympiastadion-berlin.html" class="card-link">Zum Stadionprofil<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="card" id="stadion-mewa-arena-mainz" data-category="bundesliga" data-search="mewa arena mainz 1 fsv mainz 05" data-lat="49.9839" data-lng="8.2245" data-capacity="33305" data-rating="3" data-country="Deutschland" data-city="Mainz">
+                    <figure class="card-image">
+                        <img src="images/mewa-arena-mainz.jpg" alt="MEWA Arena Mainz" loading="lazy" width="1600" height="1205">
+                        <span class="category-label"><svg class="stand" viewBox="0 0 24 17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 14h20l-1.2-3H3.2Z"/><path d="M3.6 10h16.8l-1.2-3H4.8Z"/><path d="M5 6h14l-1.2-3H6.2Z"/><rect x="2" y="15.2" width="20" height="1.4" rx=".7"/></svg>Bundesliga</span>
+                    </figure>
+                    <div class="card-content">
+                        <h3>MEWA Arena Mainz</h3>
+                        <p class="club"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Z"/><path d="m9 11.8 2.2 2.2 3.8-4"/></svg>1. FSV Mainz 05</p>
+                        <ul class="facts-preview">
+                            <li class="fact-cap">
+                                <strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg>Kapazität</strong><span>33.305</span>
+                                <div class="cap-bar" role="img" aria-label="44 % der Kapazität des größten Stadions der Sammlung" style="--cap:0.4439"><span></span></div>
+                            </li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 0 4 13.5V16a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 16v-2.5a2.5 2.5 0 0 1 0-5V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5Z"/><path d="M14 5v12.5" stroke-dasharray="2 2.4"/></svg>Bereich</strong><span>Gästeblock</span></li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8-4.3-4.1 5.9-.9Z"/></svg>Bewertung</strong><span class="rating" role="img" aria-label="3 von 5 Sternen">★★★☆☆</span></li>
+                        </ul>
+                        <a href="items/mewa-arena-mainz.html" class="card-link">Zum Stadionprofil<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="card" id="stadion-boellenfalltor" data-category="bundesliga" data-search="stadion am böllenfalltor darmstadt sv darmstadt 98 merck stadion" data-lat="49.8577" data-lng="8.6724" data-capacity="16350" data-rating="4" data-country="Deutschland" data-city="Darmstadt">
+                    <figure class="card-image">
+                        <img src="images/stadion-boellenfalltor.jpg" alt="Stadion am Böllenfalltor (vor dem Umbau)" loading="lazy" width="800" height="532">
+                        <span class="category-label"><svg class="stand" viewBox="0 0 24 17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 14h20l-1.2-3H3.2Z"/><path d="M3.6 10h16.8l-1.2-3H4.8Z"/><path d="M5 6h14l-1.2-3H6.2Z"/><rect x="2" y="15.2" width="20" height="1.4" rx=".7"/></svg>Bundesliga</span>
+                    </figure>
+                    <div class="card-content">
+                        <h3>Stadion am Böllenfalltor (vor dem Umbau)</h3>
+                        <p class="club"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Z"/><path d="m9 11.8 2.2 2.2 3.8-4"/></svg>SV Darmstadt 98</p>
+                        <ul class="facts-preview">
+                            <li class="fact-cap">
+                                <strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg>Kapazität</strong><span>16.350 (vor Umbau)</span>
+                                <div class="cap-bar" role="img" aria-label="22 % der Kapazität des größten Stadions der Sammlung" style="--cap:0.2179"><span></span></div>
+                            </li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 0 4 13.5V16a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 16v-2.5a2.5 2.5 0 0 1 0-5V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5Z"/><path d="M14 5v12.5" stroke-dasharray="2 2.4"/></svg>Bereich</strong><span>Heim-Stehplatztribüne</span></li>
+                            <li><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8-4.3-4.1 5.9-.9Z"/></svg>Bewertung</strong><span class="rating" role="img" aria-label="4 von 5 Sternen">★★★★☆</span></li>
+                        </ul>
+                        <a href="items/stadion-boellenfalltor.html" class="card-link">Zum Stadionprofil<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+                    </div>
+                </article>
+
+            </section>
+
+            <p class="empty-state" id="empty-state" hidden>Kein Stadion gefunden. Ändere deine Suche oder wähle eine andere Kategorie.</p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <a class="brand brand-footer" href="index.html" aria-label="Terrace — Startseite">
+                <span class="brand-mark"><svg class="logo-svg" viewBox="0 12 40 26" aria-hidden="true" focusable="false"><path class="logo-arc logo-arc-1" d="M3 33a17 17 0 0 1 34 0"/><path class="logo-arc logo-arc-2" d="M9.5 33a10.5 10.5 0 0 1 21 0"/><path class="logo-arc logo-arc-3" d="M15.5 33a4.5 4.5 0 0 1 9 0"/><circle class="logo-dot" cx="20" cy="33" r="2.6"/></svg></span>
+                <span class="brand-name">terrace</span>
+            </a>
+            <p class="footer-tag">Mein Groundhopping-Atlas &middot; &copy; 2026</p>
+            <p><a href="contact.html">Kontakt &amp; Feedback</a></p>
+        </div>
+    </footer>
+
+    <script src="js/app.js?v=40"></script>
+</body>
+</html>
