@@ -71,6 +71,7 @@ function openBrowser(page='home',view){
   w.body.addEventListener('click',e=>{
     const ab=e.target.closest('[data-a]'),a=ab?.dataset.a,dd=e.target.closest('.dd'),p=e.target.closest('[data-p]')?.dataset.p,v=e.target.closest('[data-v]')?.dataset.v,o=e.target.closest('[data-open]')?.dataset.open,x=e.target.closest('[data-ext]');
     const below=el=>{const r=el.getBoundingClientRect();return [r.left,r.bottom]};
+    const pv=e.target.closest('[data-pv]')?.dataset.pv;if(pv!=null){openViewer(+pv);return}
     if(p){e.preventDefault();nav(p);return}
     if(v!=null){B.view=+v;render();return}
     if(o){e.preventDefault();OPEN[o]();return}
@@ -148,7 +149,7 @@ function projectPage(p){
   const custom=String(B.view).includes('/');
   const views=p.v.length?`<div class="pbox hi"><h4>Ansichten</h4><div><ul>${p.v.map((v,k)=>`<li><button data-v="${k}" aria-pressed="${k===B.view}">${IC.view}${esc(v[0])}</button></li>`).join('')}<li><button data-ext="1">${IC.ext}Im neuen Fenster</button></li></ul></div></div>`:'';
   const stage=p.v.length?`<iframe src="${custom?B.view:p.v[B.view][1]}" title="${esc(p.n)}" allow="fullscreen; autoplay"></iframe>`:
-   `<div style="position:absolute;inset:0;overflow:auto" class="xs"><div class="doc" style="padding-bottom:0"><h1>Plakate</h1><p>${esc(p.s)}</p></div><div class="posters">${[['#e0451b','#111'],['#1b3f94','#ffd23f'],['#111','#fff'],['#46b03c','#111'],['#ffd23f','#e0451b']].map(([a,b],i)=>`<div class="poster" style="background:${i%2?`repeating-linear-gradient(0deg,${a} 0 20px,${b} 20px 40px)`:`radial-gradient(circle at 50% 40%,${a} 30%,${b} 31%)`}"></div>`).join('')}</div></div>`;
+   `<div style="position:absolute;inset:0;overflow:auto" class="xs"><div class="doc" style="padding-bottom:0"><h1>Plakate</h1><p>${esc(p.s)}</p></div><div class="posters">${PICS.map((x,i)=>x.g==='Plakate'?`<figure class="poster"><button data-pv="${i}" title="${esc(x.c)}"><img src="${x.src}" alt="${esc(x.c)}" loading="lazy"></button><figcaption>${esc(x.c)}</figcaption></figure>`:'').join('')}</div></div>`;
   return `<div class="pp${B.pane?' '+B.pane+'-pane':''}"><aside class="pane xs">
   <div class="pbox hi"><h4>${esc(p.a)}</h4><div><p><b>${esc(p.n)}</b></p><p>${esc(p.s)}</p></div></div>
   ${views}

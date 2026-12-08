@@ -344,7 +344,7 @@ const boot=$('boot'),wel=$('welcome'),shut=$('shut'),black=$('black');
 function doBoot(){black.classList.remove('on');boot.classList.add('on');wel.classList.add('hide');let done=false;
   const next=()=>{if(done)return;done=true;boot.classList.remove('on');if(!booted)showWelcome()};setTimeout(next,still?400:2600);boot.onclick=next}
 function showWelcome(){wel.classList.remove('hide','gone','hi');wel.querySelector('.hello').textContent='Willkommen';$('login').focus()}
-function login(){snd('start');wel.classList.add('hi');setTimeout(()=>{wel.classList.add('gone');setTimeout(()=>wel.classList.add('hide'),600);booted=true;const d=pendingDeep;pendingDeep=null;d?openDeep(...d):openBrowser(SET.home);setTimeout(welcomeBalloon,900)},still?100:1200)}
+function login(){snd('start');wel.classList.add('hi');setTimeout(()=>{wel.classList.add('gone');setTimeout(()=>wel.classList.add('hide'),600);booted=true;const d=pendingDeep;pendingDeep=null;if(d)openDeep(...d);else openDoc('willkommen.txt');setTimeout(welcomeBalloon,900)},still?100:1200)}
 function logoff(){closeStart();Object.values(W).forEach(w=>closeWin(w,true));opened=0;booted=false;history.replaceState(null,'',location.pathname);showWelcome()}
 $('login').onclick=login;
 $('welOff').querySelector('i').innerHTML=IC.power;$('welOff').onclick=()=>powerOff();

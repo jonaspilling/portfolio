@@ -21,8 +21,8 @@ const PR=[
  s:'Ein Atlas meiner Stadionbesuche. Jedes Stadion ist ein Pin auf der Karte, mit Block, Kapazität und meiner Wertung. Filter und Dunkelmodus inklusive.',
  v:[['Karte','demos/terrace/index.html'],['Stadion','demos/terrace/items/veltins-arena.html']],
  f:[['Stadien','12'],['Versionen','2']],m:[['Rolle','Konzept, Gestaltung, Code'],['Technik','Next.js, React, Leaflet']]},
-{id:'plakate',n:'Plakate',a:'Grafikdesign',ic:'poster',k:'Plakate, Motive folgen',
- s:'Vier bis fünf Plakate, jedes mit Anlass, Format und Technik. Die Motive hier sind noch Platzhalter.',v:[],f:[['Plakate','5']],m:[['Werkzeuge','Illustrator, Photoshop, InDesign']]}
+{id:'plakate',n:'Plakate',a:'Grafikdesign',ic:'poster',k:'Plakate und Typografie',
+ s:'Vier Plakate: ein Derby-Plakat für einen Badmintonverein und drei Typografie-Plakate über zensierte Einsatzberichte.',v:[],f:[['Plakate','4']],m:[['Werkzeuge','Illustrator, Photoshop, InDesign']]}
 ];
 const tech=p=>(p.m.find(x=>x[0]==='Technik'||x[0]==='Werkzeuge')||['',''])[1];
 const role=p=>(p.m.find(x=>x[0]==='Rolle')||['','–'])[1];
@@ -57,7 +57,9 @@ const TRIPS=[['2026-02-14','Frankfurt → Köln',221],['2026-02-15','Köln → F
 const STADIUMS=[['waldstadion','Waldstadion Frankfurt','jpeg'],['veltins-arena','Veltins-Arena Gelsenkirchen','jpeg'],['allianz-arena','Allianz Arena München','jpeg'],['olympiastadion-berlin','Olympiastadion Berlin','jpeg'],
  ['mewa-arena-mainz','MEWA Arena Mainz','jpg'],['wwk-arena','WWK-Arena Augsburg','jpeg'],['tivoli','Tivoli Stadion Innsbruck','jpeg'],['stadion-boellenfalltor','Stadion am Böllenfalltor','jpg'],
  ['alfred-kunze-sportpark','Alfred-Kunze-Sportpark','jpg'],['andreas-wimmer-arena','Andreas Wimmer Arena','jpg'],['hans-ludwig-stadion','Hans-Ludwig-Stadion','jpeg'],['sportpark-höhenberg','Sportpark Höhenberg','jpg']];
+const POSTERS=[['derby','Plakat Derby TSV Haunstetten.jpg','Plakat: Derby, TSV Haunstetten gegen TV Augsburg, Badminton'],['typo-1','Typo-Plakat 1 Route Irish.jpg','Typografie-Plakat 1 von 3: Einsatzbericht Route Irish, Bagdad 2006'],['typo-2','Typo-Plakat 2 Fallujah.jpg','Typografie-Plakat 2 von 3: Einsatzbericht Fallujah 2007'],['typo-3','Typo-Plakat 3 Bagdad.jpg','Typografie-Plakat 3 von 3: Einsatzbericht Bagdad 2007']];
 const PICS=[
+ ...POSTERS.map(([id,n,c])=>({n,src:'images/poster/'+id+'.jpg',g:'Plakate',c,p:'plakate'})),
  ...(IMG.shirt?[{n:'Shirt-Drop.jpg',src:IMG.shirt,g:'Klebekunst',c:'Klebekunst: Shirt-Drop mit Rückenprint',p:'klebekunst'}]:[]),
  ...(IMG.sticker?[{n:'Sticker Rebelling Kids.jpg',src:IMG.sticker,g:'Klebekunst',c:'Klebekunst: Sticker „Rebelling Kids“, Drop 1',p:'klebekunst'}]:[]),
  {n:'Sticker Waldstadion.png',src:'demos/klebekunst/images/sticker1.png',g:'Klebekunst',c:'Klebekunst: Sticker „Waldstadion“',p:'klebekunst',v:1},
@@ -67,6 +69,40 @@ const PICS=[
  ...STADIUMS.map(([slug,name,ext])=>({n:name+'.'+ext.replace('jpeg','jpg'),src:`demos/terrace/images/${slug}.${ext}`,g:'Terrace: Stadien',c:'Terrace: '+name,p:'terrace',src2:`demos/terrace/items/${slug}.html`}))
 ];
 
+const WELCOME_TXT=`HALLO!
+======
+
+Ich bin Jonas, studiere Informatik und Design an der
+Hochschule München und baue Websites, schneide Videos
+und mache Grafik.
+
+Dieses Portfolio ist ein Windows-XP-Desktop, so wie
+man 2001 einen Rechner gestartet hat. Alles darauf
+lässt sich anklicken.
+
+
+SO GEHT'S
+---------
+* Doppelklick auf ein Symbol auf dem Desktop öffnet
+  das Projekt. Die Projekte laufen echt im Browser:
+  Bordbistro, Klebekunst, Cargarantie, Terrace.
+* Die Plakate findest du unter "Plakate" und in
+  "Eigene Bilder".
+* Mehr zu mir: "Über mich" und der Lebenslauf.
+* Über das Startmenü unten links kommst du überall hin.
+
+
+WAS ICH SUCHE
+-------------
+Eine Werkstudentenstelle, in der Gestaltung und Code
+zusammengehören.
+
+Schreib mir: jonas.pilling04@gmail.com
+Instagram:   @jonas.267
+
+
+Viel Spaß beim Stöbern!
+`;
 const ABOUT_TXT=`ÜBER MICH
 =========
 
@@ -149,6 +185,7 @@ und Code zusammengehören.
 Am schnellsten geht's über Start > E-Mail.
 `;
 const DOCS={
+ 'willkommen.txt':{t:WELCOME_TXT,ic:'txt'},
  'ueber_mich.txt':{t:ABOUT_TXT,ic:'txt'},
  'projekte.txt':{t:PROJ_TXT,ic:'txt'},
  'kontakt.txt':{t:KONTAKT_TXT,ic:'txt'},
