@@ -159,12 +159,17 @@
            ========================================================= */
         .ui-container {
             position: absolute;
-            bottom: 8dvh;
+            bottom: calc(84px + 4dvh); /* über dem fixen Footer (ca. 76px) */
             right: 10vw;
             z-index: 10;
             width: 100%;
             max-width: 420px;
             transform: rotate(-3deg);
+        }
+
+        /* Niedrige Fenster (z. B. eingebettet): Karte etwas kleiner, damit sie den Schriftzug nicht verdeckt */
+        @media (min-width: 769px) and (max-height: 640px) {
+            .ui-container { transform: rotate(-3deg) scale(.8); transform-origin: bottom right; }
         }
 
         .action-box {
@@ -651,7 +656,7 @@
     <main class="ui-container">
         <div class="action-box">
                             <div class="status-bar live">ZUGANG <span style="background: var(--accent);">OFFEN</span></div>
-                <a href="shop.html" class="neo-btn" style="display:inline-block;text-decoration:none">SHOP BETRETEN</a>
+                <a href="shop.html" class="neo-btn" style="display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;text-decoration:none;line-height:1;padding-top:.1em">SHOP BETRETEN</a>
                     </div>
     </main>
 
