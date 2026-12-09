@@ -342,7 +342,7 @@ function openViewer(i=0,show=false){const w=openWin('viewer',{title:'Bild- und F
 
 /* ---------- Editor ---------- */
 let npCount=0;
-function openDoc(k){const d=DOCS[k];if(!d)return;return openNotepad(k,d.t,{id:'np-'+k})}
+function openDoc(k){const d=DOCS[k];if(!d)return;return openNotepad(k,k==='willkommen.txt'&&innerWidth<=720?WELCOME_MOBILE:d.t,{id:'np-'+k})}
 function openNotepad(name='Unbenannt',text='',o={}){const id=o.id||'np'+(++npCount);if(W[id]){restore(W[id]);return W[id]}
   const w=openWin(id,{title:o.title||name+' – Editor',icon:'note',exe:'notepad.exe',w:Math.min(o.nowrap?760:600,deskEl.clientWidth-30),h:520,x:220,y:36,beforeClose:()=>{if(!w.dirty)return true;askSave();return false}});
   w.el.classList.add('nostat');

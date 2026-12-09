@@ -103,6 +103,33 @@ Instagram:   @jonas.267
 
 Viel Spaß beim Stöbern!
 `;
+const WELCOME_MOBILE=`HALLO!
+======
+
+Ich bin Jonas, studiere
+Informatik und Design an der
+Hochschule München.
+
+Tippe auf ein Symbol, um es
+zu öffnen:
+
+* Bordbistro, Klebekunst,
+  Cargarantie, Terrace sind
+  meine Projekte. Sie laufen
+  echt im Browser.
+* Plakate: meine Grafik.
+* Über mich: Lebenslauf.
+
+Mit dem X oben rechts schließt
+du ein Fenster und kommst
+zurück zu den Symbolen.
+
+Ich suche eine Werkstudenten-
+stelle, in der Gestaltung und
+Code zusammengehören.
+
+jonas.pilling04@gmail.com
+`;
 const ABOUT_TXT=`ÜBER MICH
 =========
 

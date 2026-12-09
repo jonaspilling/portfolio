@@ -565,6 +565,29 @@ table.det td.th16{width:16px;height:16px;background:center/cover;flex:none;borde
   .wbot p{display:none}
   .dt{flex-direction:column}
 }
+/* Handy-Modus: Desktop als großes Antipp-Raster, einfache Bedienung */
+@media (max-width:720px){
+  body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+  #desk{inset:0 0 46px 0}
+  #icons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 4px;padding:26px 10px;align-content:start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .dicon{position:static!important;width:auto;padding:6px 2px;touch-action:manipulation;font-size:14px}
+  .dicon .ii{width:60px;height:60px}.dicon svg{width:60px;height:60px}
+  .dicon .lbl{max-width:100%;font-size:14px}
+  .dicon[data-k=bin]{display:none}
+  #taskbar{height:46px}
+  #startbtn{height:46px;font-size:22px;padding-right:26px}
+  .task{height:36px;flex:1 1 0}
+  .win,.win.max{bottom:0!important}
+  .win.dialog{top:8%!important}
+  .tbar{height:42px}
+  .tbtns{gap:6px}.tbtns button{width:34px;height:34px;border-radius:5px}
+  .tbtns .b-min,.tbtns .b-max,.tbtns .b-help{display:none}
+  .tbar .ticon svg{width:22px;height:22px}.ttl{font-size:15px}
+  .menubar{display:none}
+  textarea.np{font-size:15px}
+  .balloon{display:none!important}
+  #startmenu{bottom:46px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- Ergänzungen für die Programme ---------- */
