@@ -3,311 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portfolio Richtungen</title>
-<meta name="claude:search" content="Experimenteller Entwurf einer Portfolio-Website im Halbton-Look. Der Startbildschirm zeigt einen riesigen Namen als Punktraster, die Projekte stehen nur winzig verstreut daneben und verwandeln das Raster beim Darüberfahren in ihr Bild. Jedes Projekt hat eine eigene Seite mit Halbton-Bildern, die der Cursor wie eine Lupe entwickelt. Acht Druckfarben zum Umschalten.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Geist+Mono:wght@400&family=Geist:wght@400;500;600&family=Schibsted+Grotesk:wght@400;700;900&display=swap" rel="stylesheet">
-<style>
-/* VOICE experimentell, ein Andruck statt einer Website
-   IDEA alles ist Punktraster in einer Druckfarbe; der Name ist das Plakat, die Projekte sind winzige Randnotizen
-   PICTURE Startbildschirm: riesiger Name im Halbton, verwandelt sich ins Projekt; Projektseiten: Bilder im Raster mit Lupe
-   COLOUR acht Druckfarben-Sätze, Papier + Farbe + Akzent
-   TYPE Archivo Expanded 900 im Raster, Schibsted Grotesk 900 für Titel, Geist Mono winzig für Notizen
-   LAYOUT Start: ein Bildschirm ohne Scrollen, Ecken + verstreute Notizen; Projekt: eigene Seite, Bild, Text, Galerie */
-:root{--paper:#0f3b2a;--ink:#ff6b1a;--txt:#f3efe2;--acc:#ffc2dc;--soft:color-mix(in srgb,var(--txt) 60%,var(--paper))}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--paper);color:var(--txt);font:16px/1.55 Geist,Inter,system-ui,sans-serif;overflow-x:clip;transition:background-color .3s,color .3s}
-body.home{overflow:hidden}
-a{color:inherit;text-underline-offset:3px}
-a:hover{color:var(--acc)}
-.mono{font:12px/1.35 'Geist Mono',monospace}
-.view{display:none}
-.view.on{display:block;animation:fade .45s cubic-bezier(.23,1,.32,1)}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-/* Start */
-#home{position:fixed;inset:0;cursor:crosshair;touch-action:none}
-#home canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.corner{position:absolute;z-index:3;padding:6px 8px;background:var(--paper)}
-.tl{left:max(10px,env(safe-area-inset-left,0px));top:10px}
-.tr{right:max(10px,env(safe-area-inset-right,0px));top:10px}
-.bl{left:max(10px,env(safe-area-inset-left,0px));bottom:10px}
-.br{right:max(10px,env(safe-area-inset-right,0px));bottom:10px;color:var(--soft)}
-.lab:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.lab{position:absolute;z-index:4;text-decoration:none;display:flex;align-items:baseline;gap:6px;padding:5px 7px;background:var(--paper);transition:color .15s,transform .25s cubic-bezier(.23,1,.32,1)}
-.lab i{font-style:normal;color:var(--acc)}
-.lab small{font:inherit;color:var(--soft)}
-.lab:hover,.lab.act{color:var(--acc);transform:translateX(4px)}
-.area{display:block;font:900 clamp(18px,1.9vw,28px)/1.05 'Schibsted Grotesk',sans-serif;letter-spacing:-.02em;color:var(--txt);margin-bottom:3px;white-space:nowrap}
-.br{pointer-events:none;width:min(300px,calc(100vw - 20px));text-align:right}
-@media(max-width:700px){.br{text-align:left;left:10px}}
-/* Projektseite */
-.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(3vw,14px);background:var(--paper)}
-.top nav{display:flex;gap:16px;flex-wrap:wrap}
-.top a{text-decoration:none;padding:8px 0}
-.pad{padding-left:max(3vw,14px,env(safe-area-inset-left,0px));padding-right:max(3vw,14px,env(safe-area-inset-right,0px))}
-.ptitle{font:900 clamp(46px,13vw,240px)/.86 'Schibsted Grotesk',sans-serif;letter-spacing:-.055em;margin:0;padding-top:clamp(16px,3vw,40px);overflow-wrap:anywhere}
-.hero{position:relative;height:min(72vh,820px);margin-top:clamp(14px,2vw,28px)}
-.tile{position:relative;cursor:none;touch-action:pan-y}
-.tile canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.cap{color:var(--soft);margin-top:8px}
-.body{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);padding-top:clamp(32px,5vw,72px);padding-bottom:clamp(32px,5vw,72px)}
-.body p{margin:0 0 1em;font-size:clamp(18px,1.6vw,22px);line-height:1.5;max-width:44ch}
-.body .why{color:var(--soft)}
-.can{margin:0 0 28px;padding:0;list-style:none;border-top:1px solid var(--txt)}
-.can li{padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--txt) 25%,transparent);font-size:16px}
-.facts{display:flex;flex-direction:column;gap:18px;margin:0}
-.facts dt{font:12px 'Geist Mono',monospace;color:var(--soft)}
-.facts dd{margin:2px 0 0;font:900 clamp(32px,4vw,56px)/1 'Schibsted Grotesk',sans-serif;letter-spacing:-.03em}
-.meta{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 12px;margin:22px 0 0;font-size:15px;border-top:1px solid var(--txt);padding-top:14px}
-.meta dt{color:var(--soft)}.meta dd{margin:0}
-.gal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,1.6vw,24px);padding-bottom:clamp(32px,5vw,72px)}
-.lead2{font:700 clamp(24px,3vw,44px)/1.15 'Schibsted Grotesk',sans-serif;letter-spacing:-.02em;max-width:26ch;margin:18px 0 clamp(24px,4vw,48px)}
-.about{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,64px);padding-top:clamp(32px,5vw,72px);padding-bottom:clamp(32px,5vw,72px)}
-.about h2{font:700 clamp(24px,2.4vw,34px)/1.1 'Schibsted Grotesk',sans-serif;letter-spacing:-.02em;margin:0 0 12px;padding-top:12px;border-top:1px solid var(--txt)}
-.tl{list-style:none;margin:0;padding:0}
-.tl li{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--txt) 25%,transparent)}
-.tl b{display:block;font-weight:600}.tl span{color:var(--soft)}
-.focus p{margin:0 0 18px;font-size:16px;line-height:1.55}.focus b{display:block;font:700 19px 'Schibsted Grotesk',sans-serif;margin-bottom:2px}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
-.tags li{border:1px solid var(--txt);padding:5px 10px;font-size:14px}
-@media(max-width:760px){.about{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:minmax(0,1fr)}}
-.phead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);gap:clamp(16px,3vw,48px);align-items:end;padding-top:clamp(16px,3vw,40px)}
-.phead .ptitle{padding-top:6px;font-size:clamp(40px,6.4vw,118px);overflow-wrap:normal;hyphens:manual}
-.plead{margin:0 0 .4em;font-size:clamp(17px,1.4vw,20px);line-height:1.45}
-.plead b{display:block;font:700 clamp(22px,2.2vw,32px)/1.15 'Schibsted Grotesk',sans-serif;letter-spacing:-.02em;margin-bottom:6px}
-.stage{margin:clamp(16px,2.4vw,32px) 0 clamp(40px,6vw,96px);border:2px solid var(--txt);background:var(--paper)}
-.sbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 12px;border-bottom:2px solid var(--txt);font-size:13px}
-.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--txt)}.dots i:first-child{background:var(--acc);border-color:var(--acc)}
-.surl{color:var(--soft)}
-.stabs{display:flex;gap:4px;margin-left:auto}
-.stabs button{font:inherit;color:inherit;background:none;border:1.5px solid transparent;padding:4px 10px;cursor:pointer}
-.stabs button[aria-pressed="true"]{border-color:var(--txt)}
-.stabs button:hover{color:var(--acc)}
-.sfull{text-decoration:none}.sfull:hover{color:var(--acc)}
-.sbody{position:relative;height:calc(100vh - 140px);min-height:520px}
-.sbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
-@media(max-width:760px){.phead{grid-template-columns:minmax(0,1fr)}.sbody{height:80vh}.surl{display:none}}
-.next{display:block;text-decoration:none;border-top:1px solid var(--txt);padding-top:18px;padding-bottom:40px}
-.next b{display:block;font:900 clamp(44px,9vw,150px)/.85 'Schibsted Grotesk',sans-serif;letter-spacing:-.05em}
-.posters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,24px);padding-top:clamp(24px,4vw,56px);padding-bottom:clamp(32px,5vw,72px)}
-.big{font:900 clamp(56px,13vw,220px)/.85 'Schibsted Grotesk',sans-serif;letter-spacing:-.055em;margin:0}
-.links{display:flex;flex-direction:column;gap:4px;max-width:720px;padding-top:28px;padding-bottom:60px}
-.links a{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline;text-decoration:none;border-bottom:2px solid var(--txt);padding:14px 0}
-.links b{font:700 clamp(24px,3vw,40px)/1.1 'Schibsted Grotesk',sans-serif;overflow-wrap:anywhere}
-@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}.posters{grid-template-columns:repeat(2,minmax(0,1fr))}.gal{grid-template-columns:minmax(0,1fr)}.hero{height:56vh}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
+<title>Jonas Pilling · Portfolio XP</title>
+<meta name="description" content="Portfolio von Jonas Pilling, Informatik und Design an der Hochschule München. Projekte als echte Demos in einem Desktop im Stil von 2001.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.3 5.6C7 4 9.2 4 11.4 5.1l-.8 7C8.4 11 6.2 11 3.3 12.6z' fill='%23f25a1d'/%3E%3Cpath d='M12.6 5.6c2.2 1 4.6.9 7.8-.7l-1 7c-3 1.5-5.4 1.6-7.6.7z' fill='%2363b72d'/%3E%3Cpath d='M3.1 13.9c2.9-1.5 5.1-1.6 7.3-.5l-.8 7c-2.2-1-4.4-1-7.5.5z' fill='%23189ae8'/%3E%3Cpath d='M11.6 13.9c2.2.9 4.6.9 7.6-.7l-1 7c-3 1.4-5.4 1.6-7.4.7z' fill='%23f8bc12'/%3E%3C/svg%3E">
+<link rel="preload" href="xp/wallpaper.jpg" as="image">
+<link rel="stylesheet" href="xp/xp.css">
 </head>
-<body class="home">
-<section id="home" class="view on" aria-label="Start">
-<canvas id="hc" aria-hidden="true"></canvas>
-<button class="corner tl mono" id="toName" style="all:unset;position:absolute;z-index:3;padding:6px 8px;background:var(--paper);cursor:pointer;left:max(10px,env(safe-area-inset-left,0px));top:10px" aria-label="Zurück zum Namen">Informatik und Design<br>Hochschule München</button>
+<body class="xs">
 
-<div class="corner bl mono" style="display:flex;gap:18px"><a href="#ueber" style="text-decoration:none"><span style="color:var(--acc)">+</span> Über mich</a><a href="#kontakt" style="text-decoration:none"><span style="color:var(--acc)">+</span> Kontakt</a></div>
-<div class="corner br mono" id="hint">Fahr über die kleinen Bereiche. Klick auf den Namen: über mich.</div>
-<div id="labs"></div>
-</section>
-<div id="page" class="view"></div>
+<!-- Bootscreen -->
+<div id="boot"><div class="wordmark">Portfolio<sup>xp</sup></div><div style="font-size:13px;color:#bbb;margin-top:4px;letter-spacing:.5px">Jonas Pilling Edition</div><div class="bootbar"><i></i><i></i><i></i></div><div class="copy">Copyright © 2026 Jonas Pilling</div></div>
+
+<!-- Willkommensbildschirm -->
+<div id="welcome" class="hide">
+  <div class="wtop"></div>
+  <div class="wmid">
+    <div class="brand"><div class="wordmark">Portfolio<sup>xp</sup></div><p>Klicken Sie zum Beginnen auf Ihren Benutzernamen.</p></div>
+    <div class="sep"></div>
+    <div class="users"><button class="utile" id="login"><span class="pic upic"></span><span><b>Jonas Pilling</b><small>Informatik und Design</small></span></button></div>
+    <div class="hello">Willkommen</div>
+  </div>
+  <div class="wbot"><button class="powbtn" id="welOff"><i></i>Computer ausschalten</button><p>Nach der Anmeldung können Sie meine Projekte im Browser ansehen.</p></div>
+</div>
+
+<!-- Desktop -->
+<div id="desk"><div id="icons" role="group" aria-label="Desktop"></div><div id="lasso"></div></div>
+
+<!-- Startmenü -->
+<div id="startmenu" role="menu" aria-label="Startmenü"></div>
+
+<!-- Taskleiste -->
+<div id="taskbar">
+  <button id="startbtn" aria-haspopup="menu" aria-expanded="false"></button>
+  <div id="quick"></div>
+  <div id="tasks"></div>
+  <div id="tray"></div>
+</div>
+
+<div id="shut"></div>
+<div id="black"></div>
+<div id="saver"><canvas></canvas></div>
+
+<noscript><div style="position:fixed;inset:0;z-index:9999;background:#3a6ea5;color:#fff;display:grid;place-items:center;font:14px Tahoma,sans-serif;padding:20px;text-align:center">Dieses Portfolio braucht JavaScript.<br>Die klassische Version liegt unter <a href="index.html" style="color:#ffd23f">index.html</a>.</div></noscript>
 
 <script src="assets.js"></script>
-<script>
-{
-const $=id=>document.getElementById(id);
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
-const INK=[
-{n:'Klein-Blau',paper:'#1d2bff',ink:'#ffffff',txt:'#ffffff',acc:'#ffe600'},
-{n:'Klein-Blau, Neongelb',paper:'#1d2bff',ink:'#e8ff3a',txt:'#e8ff3a',acc:'#ff4fa0'},
-{n:'Klein-Blau, Pink',paper:'#1d2bff',ink:'#ff8ad8',txt:'#ffffff',acc:'#d7ff00'},
-{n:'Klein-Blau, Orange',paper:'#1d2bff',ink:'#ff7a1a',txt:'#ffffff',acc:'#ffe600'},
-{n:'Tiefes Ultramarin',paper:'#0a12c9',ink:'#ffffff',txt:'#ffffff',acc:'#ff5a1f'},
-{n:'Schwarz und Neongelb',paper:'#0d0d0d',ink:'#e4ff1a',txt:'#e4ff1a',acc:'#ff2d55'},
-{n:'Kirschrot und Creme',paper:'#c8102e',ink:'#ffe9c7',txt:'#ffe9c7',acc:'#ffd400'},
-{n:'Tannengrün und Orange',paper:'#0f3b2a',ink:'#ff6b1a',txt:'#f3efe2',acc:'#ffc2dc'},
-{n:'Terrakotta',paper:'#c4521f',ink:'#fff1dd',txt:'#fff1dd',acc:'#0b1a4a'},
-{n:'Babyblau und Rot',paper:'#a9d6ff',ink:'#d7141e',txt:'#0d1a3a',acc:'#111111'},
-{n:'Lavendel und Kobalt',paper:'#c9b8ff',ink:'#1a2bd6',txt:'#1a1a6b',acc:'#ff4d00'},
-{n:'Pistazie und Pink',paper:'#c7e86b',ink:'#e6007e',txt:'#2a1030',acc:'#1d2bff'},
-{n:'Gold auf Espresso',paper:'#1b120c',ink:'#e0b23a',txt:'#f3e6c8',acc:'#ff3b2f'},
-{n:'Beton',paper:'#c9c9c4',ink:'#111111',txt:'#111111',acc:'#ff2a1f'}
-];
-let ink=7;
-function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return{c,W:r.width,H:r.height}}
-function cover(c,src,W,H,x=0,y=0){const sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;if(!sw)return;const s=Math.max(W/sw,H/sh),w=sw*s,h=sh*s;c.drawImage(src,x+(W-w)/2,y+(H-h)/2,w,h)}
-function mk(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);f(g,w,h);return c}
-
-/* Platzhalter-Motive */
-const ST={Lil:[3.07,50.64],Koe:[6.96,50.94],Fra:[8.66,50.11],Aug:[10.89,48.37],Mue:[11.56,48.14],Inn:[11.4,47.26],Bam:[10.9,49.9],Ber:[13.37,52.48]};
-const G={
-map:()=>mk(1000,625,(g,w,h)=>{const pr=([lo,la])=>[w*.08+(lo-3)/(13.6-3)*w*.84,h*.1+(52.7-la)/(52.7-47.1)*h*.8];g.lineCap=g.lineJoin='round';[[['Lil','Koe','Fra','Aug','Mue'],14,'#555'],[['Mue','Inn'],22,'#111'],[['Mue','Bam','Ber'],9,'#888'],[['Fra','Aug','Mue'],26,'#111']].forEach(([l,lw,col])=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();l.forEach((k,i)=>{const p=pr(ST[k]);i?g.lineTo(...p):g.moveTo(...p)});g.stroke()});Object.values(ST).forEach(p=>{g.fillStyle='#111';g.beginPath();g.arc(...pr(p),14,0,7);g.fill()})}),
-line:()=>mk(800,600,(g,w,h)=>{const r=rng(5);g.fillStyle='#111';g.font="900 150px 'Schibsted Grotesk',sans-serif";g.fillText('2026',40,170);for(let i=0;i<16;i++){g.fillStyle=i%5===0?'#111':'#777';g.fillRect(40+r()*(w-260),230+i*21,60+r()*180,13)}}),
-dots:()=>mk(800,600,(g,w,h)=>{const gr=g.createRadialGradient(w*.55,h*.5,0,w*.55,h*.5,h*.55);gr.addColorStop(0,'#111');gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(0,0,w,h)}),
-shop:()=>mk(800,600,(g,w,h)=>{g.fillStyle='#202020';g.fillRect(0,0,w,h);for(let x=20;x<w;x+=40)for(let y=20;y<h;y+=40){const dx=x-w*.6,dy=y-h*.45,d=Math.hypot(dx,dy)||1,k=Math.max(0,1-d/260);g.fillStyle='#fff';g.beginPath();g.arc(x+dx/d*k*30,y+dy/d*k*30,3+k*6,0,7);g.fill()}g.font="900 70px 'Schibsted Grotesk',sans-serif";g.fillText('KLEBEKUNST',40,h-50)}),
-dash:()=>mk(800,600,(g,w,h)=>{g.fillStyle='#13334f';g.fillRect(0,0,w,70);const r=rng(9);for(let i=0;i<11;i++){const y=100+i*45;g.fillStyle=['#111','#555','#999'][Math.floor(r()*3)];g.fillRect(30,y,40,30);g.fillStyle='#bbb';g.fillRect(90,y+8,200+r()*300,14)}}),
-deal:()=>mk(800,600,(g,w,h)=>{const r=rng(3);for(let i=0;i<9;i++){g.fillStyle=i===2?'#111':'#888';g.fillRect(60,60+i*58,(w-120)*(.2+r()*.75),34)}}),
-card:()=>mk(800,600,(g,w,h)=>{g.fillStyle='#888';g.fillRect(60,50,w-120,260);g.fillStyle='#111';g.font="900 54px 'Schibsted Grotesk',sans-serif";g.fillText('Waldstadion',60,390);g.fillStyle='#999';g.fillRect(60,420,380,16);g.fillRect(60,452,280,16);g.fillStyle='#111';for(let i=0;i<4;i++){g.beginPath();g.arc(80+i*50,520,18,0,7);g.fill()}}),
-po0:()=>mk(600,849,(g,w,h)=>{g.fillStyle='#ddd';g.fillRect(0,0,w,h);g.fillStyle='#111';g.beginPath();g.arc(w/2,h*.4,w*.32,0,7);g.fill()}),
-po1:()=>mk(600,849,(g,w,h)=>{for(let i=0;i<14;i++){g.fillStyle=i%2?'#fff':'#111';g.fillRect(0,i*h/14,w,h/14)}g.fillStyle='#fff';g.fillRect(w*.1,h*.1,w*.5,h*.3)}),
-po2:()=>mk(600,849,(g,w,h)=>{g.fillStyle='#111';g.font="900 700px 'Schibsted Grotesk',sans-serif";g.fillText('A',-40,h*.85)}),
-po3:()=>mk(600,849,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#111');gr.addColorStop(1,'#eee');g.fillStyle=gr;g.beginPath();g.moveTo(0,0);g.lineTo(w,0);g.lineTo(0,h);g.fill()}),
-po4:()=>mk(600,849,(g,w,h)=>{for(let i=0;i<4;i++)for(let j=0;j<6;j++){g.fillStyle=(i+j)%3?'#999':'#111';g.beginPath();g.arc(75+i*150,90+j*135,55,0,7);g.fill()}}),
-posters:()=>mk(1000,760,(g,w,h)=>{[0,2,4].forEach((k,i)=>{g.save();g.beginPath();g.rect(40+i*320,40,280,396);g.clip();cover(g,src('po'+k),280,396,40+i*320,40);g.restore()})}),
-/* Startseiten-Motive: fett und kontrastreich, damit man sie als Raster erkennt */
-timeline:()=>mk(1200,500,(g,w,h)=>{const X=y=>80+(y-2014)/(2027-2014)*1060;g.fillStyle='#111';g.fillRect(70,440,1080,10);for(let y=2014;y<=2027;y++){g.fillRect(X(y)-3,y%5===0?405:420,6,y%5===0?45:30)}[[2014,2023.5,70,'#111'],[2023.8,2025.5,170,'#111'],[2024.8,2025.7,250,'#777'],[2025.8,2026.95,330,'#ff0000']].forEach(([a,b,y,c])=>{g.fillStyle=c;g.fillRect(X(a),y,X(b)-X(a),64)})}),
-mData:()=>{/* Bordbistro: Karte */const DE=[[8.7,54.9],[9.4,54.83],[10,54.6],[10.2,54.35],[10.9,54.05],[11.6,54.15],[12.3,54.3],[13,54.45],[13.6,54.6],[14.2,53.95],[14.4,53.3],[14.15,52.85],[14.65,52.55],[14.7,52.05],[14.6,51.6],[15,51.2],[14.8,50.85],[14.3,51.05],[13.6,50.7],[12.9,50.45],[12.3,50.25],[12.5,49.95],[12.45,49.7],[13,49.3],[13.8,48.8],[13.45,48.55],[12.75,48.1],[13,47.5],[12.2,47.65],[11.1,47.4],[10.2,47.3],[9.6,47.55],[8.6,47.65],[7.6,47.6],[7.6,48.1],[8.2,48.95],[7,49.15],[6.4,49.45],[6.15,49.95],[6.4,50.3],[6,50.75],[6.1,51.2],[5.95,51.8],[6.8,51.95],[7.05,52.35],[7,53.25],[7.3,53.7],[8,53.7],[8.6,53.9],[9,54.1],[8.6,54.35]];
-const k=80,cs=Math.cos(51.2*Math.PI/180),W=Math.round((15.4-2.6)*cs*k)+60,H=Math.round((55.2-46.9)*k)+60;
-return mk(W,H,(g,w,h)=>{const pr=([lo,la])=>[30+(lo-2.6)*cs*k,30+(55.2-la)*k];g.fillStyle='#8a8a8a';g.beginPath();DE.forEach((p,i)=>{const q=pr(p);i?g.lineTo(...q):g.moveTo(...q)});g.closePath();g.fill();
-g.lineCap=g.lineJoin='round';const ln=(l,lw,col)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();l.forEach((n,i)=>{const p=pr(ST[n]);i?g.lineTo(...p):g.moveTo(...p)});g.stroke()};
-ln(['Lil','Koe','Fra'],20,'#111');ln(['Mue','Bam','Ber'],20,'#111');ln(['Mue','Inn'],20,'#111');ln(['Fra','Aug','Mue'],28,'#ff0000');
-Object.values(ST).forEach(p=>{g.fillStyle='#111';g.beginPath();g.arc(...pr(p),24,0,7);g.fill()})})},
-mShop:()=>mk(1000,640,(g,w,h)=>{/* Klebekunst: Shirt mit Aufdruck */const sc=6.2,ox=190,oy=22;g.fillStyle='#111';g.beginPath();[[31,6],[42,2],[50,9],[58,2],[69,6],[95,22],[85,40],[75,34],[75,94],[25,94],[25,34],[15,40],[5,22]].forEach((p,i)=>{const q=[ox+p[0]*sc,oy+p[1]*sc];i?g.lineTo(...q):g.moveTo(...q)});g.closePath();g.fill();
-g.fillStyle='#ff0000';g.beginPath();g.arc(ox+50*sc,oy+46*sc,96,0,7);g.fill()}),
-mML:()=>mk(1000,640,(g,w,h)=>{/* Machine Learning: neuronales Netz */const L=[[120,[150,320,490]],[390,[90,250,410,570]],[650,[90,250,410,570]],[890,[220,420]]];
-g.lineCap='round';for(let a=0;a<L.length-1;a++)L[a][1].forEach(y1=>L[a+1][1].forEach(y2=>{g.strokeStyle='#888';g.lineWidth=9;g.beginPath();g.moveTo(L[a][0],y1);g.lineTo(L[a+1][0],y2);g.stroke()}));
-g.strokeStyle='#ff0000';g.lineWidth=16;g.beginPath();g.moveTo(120,320);g.lineTo(390,250);g.lineTo(650,410);g.lineTo(890,220);g.stroke();
-L.forEach(([x,ys],a)=>ys.forEach(y=>{const red=(a===3&&y===220)||(a===0&&y===320)||(a===1&&y===250)||(a===2&&y===410);g.fillStyle=red?'#ff0000':'#111';g.beginPath();g.arc(x,y,red?50:44,0,7);g.fill()}))}),
-mWeb:()=>mk(1000,640,(g,w,h)=>{/* Webentwicklung: Browser mit Code-Klammern */g.fillStyle='#111';g.fillRect(70,50,860,540);g.fillStyle='#fff';g.fillRect(96,140,808,424);
-[120,170,220].forEach((x,i)=>{g.fillStyle=i===0?'#ff0000':'#fff';g.beginPath();g.arc(x,95,16,0,7);g.fill()});g.fillStyle='#888';g.fillRect(280,80,560,30);
-g.strokeStyle='#111';g.lineWidth=40;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(390,250);g.lineTo(260,352);g.lineTo(390,454);g.stroke();g.beginPath();g.moveTo(610,250);g.lineTo(740,352);g.lineTo(610,454);g.stroke();
-g.strokeStyle='#ff0000';g.beginPath();g.moveTo(545,230);g.lineTo(455,474);g.stroke()}),
-mDesign:()=>mk(1000,640,(g,w,h)=>{/* Plakate */const pw=360,ph=510;
-g.strokeStyle='#111';g.lineWidth=26;g.strokeRect(420,40,pw,ph);
-g.fillStyle='#fff';g.fillRect(250,95,pw+20,ph+20);g.strokeRect(260,105,pw,ph);
-g.fillStyle='#ff0000';g.beginPath();g.arc(440,300,112,0,7);g.fill();
-g.fillStyle='#111';g.fillRect(320,465,240,38);g.fillRect(320,522,160,26);
-g.fillStyle='#888';g.fillRect(380,78,120,52)})
-};
-function contain(c,src,W,H,x=0,y=0){const sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;if(!sw)return;const s=Math.min(W/sw,H/sh),w=sw*s,h=sh*s;c.drawImage(src,x+(W-w)/2,y+(H-h)/2,w,h)}
-function levels(d,n){const hist=new Uint32Array(256);for(let i=0;i<n;i++){const j=i*4;hist[Math.round(d[j]*.3+d[j+1]*.59+d[j+2]*.11)]++}let a=0,lo=0,hi=255;for(let v=0;v<256;v++){a+=hist[v];if(a>n*.02){lo=v;break}}a=0;for(let v=255;v>=0;v--){a+=hist[v];if(a>n*.02){hi=v;break}}if(hi-lo<40)return[0,255];return[lo,hi]}
-const IM={},CACHE={};
-const src=k=>IM[k]||CACHE[k]||(G[k]?(CACHE[k]=G[k]()):null);
-
-/* Inhalte */
-const DEMO={
-bordbistro:{s:'Mein Bahnjahr 2026 als Halbton-Karte: 16 Fernzugfahrten aus meiner DB-Reisehistorie, nachgezeichnet auf dem echten Gleisnetz. Klick auf einen großen Bahnhof, dann bist du mitten in der Stadt.',v:[['Fahrt','demos/bordbistro/index.html'],['Karte','demos/bordbistro/karte.html#karte']],},
-klebekunst:{s:'Meine Marke für Sticker und Shirts. Den Shop mit Drops, Warenkorb, Gutscheinen und PayPal habe ich selbst programmiert. Hier im Demo-Modus: Bestellt wird nichts.',v:[['Start','demos/klebekunst/index.html'],['Shop','demos/klebekunst/shop.html']],},
-cargarantie:{s:'Ein Prüfwerkzeug, das unter Hunderttausenden Garantieschäden die verdächtigen findet. Mein Teil im Team: der Decision Tree und dieses Dashboard. Alle Fälle hier sind ausgedacht.',v:[['Dashboard','demos/cargarantie/index.html']],},
-terrace:{s:'Ein Atlas meiner Stadionbesuche. Jedes Stadion ist ein Pin auf der Karte, mit Block, Kapazität und meiner Wertung. Filter und Dunkelmodus inklusive.',v:[['Karte','demos/terrace/index.html'],['Stadion','demos/terrace/items/veltins-arena.html']],}
-};
-const PR=[
-{id:'bordbistro',n:'Bordbistro',a:'Datenvisualisierung',mo:'mData',k:'Uni-Projekt, Information Design',can:['Daten aufbereiten: CSV, GeoJSON, OpenStreetMap','Karten und Diagramme gestalten, die man ohne Erklärung versteht','Interaktion und Animation, Zeitleisten','Eigene Renderer auf Canvas'],main:'map',mc:'Ausschnitt Karte. Platzhalter, Screenshot folgt.',sm:[['line','Zeitleiste. Platzhalter.'],['dots','Halbton-Ansicht. Platzhalter.']],
-p:'Eine 3D-Karte meines Bahnjahres 2026. Jede Strecke steht als Linie auf der Karte, Höhe und Farbe zeigen, wie oft ich sie gefahren bin. Eine Zeitleiste spielt das Jahr Fahrt für Fahrt ab.',
-w:'Mich reizt, Informationen so aufzubereiten, dass man sie auf einen Blick versteht. Den Halbton-Renderer habe ich gebaut, weil er schön aussieht. Er ist auch die Grundlage dieser Seite.',
-f:[['Fahrten','16'],['Strecke','6.900 km'],['Bahnhöfe','43']],m:[['Rolle','Konzept, Gestaltung, Code'],['Kontext','Uni, Information Design'],['Technik','Svelte 5, Vite, MapLibre GL, Canvas']],pos:[.06,.17],mpos:[.05,.14]},
-{id:'klebekunst',n:'Klebekunst',a:'E-Commerce',mo:'mShop',k:'Eigene Marke und Webshop',can:['Einen Shop von Grund auf bauen: Warenkorb, Checkout, PayPal','Drops, Lagerbestand und Gutscheine verwalten','Admin-Dashboard für Bestellungen und Versand','Eine Marke aufbauen und verkaufen'],main:'shirt',mc:'Shirt-Drop, Rückenprint.',sm:[['sticker','Sticker „Rebelling Kids“, Drop 1.'],['shop','Shop mit magnetischem Raster. Platzhalter.']],
-p:'Meine eigene Marke für Sticker und Shirts. Verkauft wird in Drops über einen Shop, den ich selbst programmiert habe: Warenkorb, PayPal, Gutscheine, Lagerbestand und ein Admin-Dashboard für Bestellungen und Versand.',
-w:'Vom Motiv bis zum Paket liegt alles bei mir. Beim letzten Drop gingen rund 500 Shirts raus.',
-f:[['Drops','4 bis 5'],['Letzter Drop','≈ 500 Shirts']],m:[['Rolle','Marke, Shop, Abwicklung'],['Technik','PHP, Vanilla JS, PayPal']],pos:[.6,.08],mpos:[.5,.2]},
-{id:'cargarantie',n:'Cargarantie',a:'Machine Learning',mo:'mML',k:'Uni-Teamprojekt mit Cargarantie',can:['Einen Decision Tree trainieren und lesbar erklären','Prüfregeln aus echtem Kundenfeedback ableiten','Ein Dashboard für Fachleute, die Fälle abarbeiten','Im Team mit einem echten Kunden arbeiten'],main:'tree',mc:'Entscheidungsbaum, erste Stufen.',sm:[['dash','Prüfliste im Dashboard. Platzhalter.'],['deal','Händler-Vergleich. Platzhalter.']],
-p:'Ein Prüfwerkzeug, das in über 600.000 Schadenpositionen aus Garantieverträgen die verdächtigen Fälle findet. Prüfregeln, ein Decision Tree und ein Isolation Forest geben jedem Fall einen Score und eine verständliche Begründung.',
-w:'Mein Teil im Team: der Decision Tree, der entscheidet, in welches Muster ein Fall fällt, und das Dashboard, in dem die Prüfer die Fälle abarbeiten.',
-f:[['Positionen','603.391'],['Fehlalarme','8 → 3 von 15']],m:[['Rolle','Decision Tree, Dashboard'],['Kontext','Uni-Projektmodul mit Cargarantie'],['Technik','Python, Vanilla JS']],pos:[.8,.4],mpos:[.05,.62]},
-{id:'terrace',n:'Terrace',a:'Webentwicklung',mo:'mWeb',k:'Uni-Projekt, läuft weiter',can:['Von der statischen Seite zur Next.js-App','Eigene API-Routen und Datenmodell','Karten mit Leaflet, Filter, Hell- und Dunkelmodus','Von der Handskizze zum fertigen Layout'],main:'stadion',mc:'Veltins-Arena, eigenes Foto.',sm:[['skizze','Skizze der Übersicht, von Hand.'],['card','Detailseite. Platzhalter.']],
-p:'Ein Katalog meiner Stadionbesuche. Zu jedem Stadion stehen Block, Kapazität und meine Wertung, filterbar nach Liga. Erst als statische Seite gebaut, dann als Next.js-App mit eigener API und Karte.',
-w:'Terrace heißt die Stehtribüne im englischen Fußball. Das Logo zeigt drei Tribünenbögen und einen Anstoßpunkt. Die Sammlung wächst mit jedem Besuch.',
-f:[['Stadien','12'],['Versionen','2']],m:[['Rolle','Konzept, Gestaltung, Code'],['Kontext','Uni-Projekt, läuft weiter'],['Technik','Next.js, React, Leaflet']],pos:[.08,.8],mpos:[.48,.68]},
-{id:'plakate',n:'Plakate',a:'Grafikdesign',mo:'mDesign',k:'Grafikdesign',main:'posters',pos:[.3,.9],mpos:[.2,.76]}
-];
-const MO=['name',...PR.map(p=>p.mo)];
-
-/* Druckfarben */
-function applyInk(){const I=INK[ink],s=document.documentElement.style;s.setProperty('--paper',I.paper);s.setProperty('--ink',I.ink);s.setProperty('--txt',I.txt);s.setProperty('--acc',I.acc)}
-applyInk();
-
-/* Start: Name im Raster */
-const home=$('home'),hcv=$('hc');let hst=10,P=[],HW=0,HH=0,hc=null,mx=-1e4,my=-1e4,hrun=false,hk=0;
-function nameArt(W,H){return mk(Math.round(W),Math.round(H),(g,w,h)=>{const port=h>w*1.05;g.fillStyle='#000';
-const lines=port?['JO','NAS','PIL','LING']:['JONAS','PILLING'];g.font="900 100px Archivo,sans-serif";const wid=Math.max(...lines.map((l,i)=>g.measureText(l).width+(i===lines.length-1?34:0)))/100;const lh=.82;let s=Math.min(w*.94/wid,h*.86/(lines.length*lh));g.font=`900 ${s}px Archivo,sans-serif`;const tot=lines.length*s*lh;let y=(h-tot)/2+s*.74;let last=0;lines.forEach(l=>{g.fillText(l,w*.03,y);last=y;y+=s*lh});const lw=g.measureText(lines[lines.length-1]).width,pr=s*.1;g.fillStyle='#ff0000';g.beginPath();g.arc(w*.03+lw+s*.05+pr,last-pr,pr,0,7);g.fill()})}
-function hsample(k){const key=MO[k],o=k===0?nameArt(HW,HH):(()=>{const c=document.createElement('canvas');c.width=Math.round(HW);c.height=Math.round(HH);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);const s=src(key);if(s){const port=HH>HW;const bw=port?HW*.9:HW*.6,bh=port?HH*.5:HH*.66;contain(g,s,bw,bh,(HW-bw)/2,(HH-bh)/2)}return c})();
-const g=o.getContext('2d'),d=g.getImageData(0,0,o.width,o.height).data,st=Math.max(7,Math.round(HW/(k===0?115:100))),T=[];if(k===0)hst=st;
-for(let y=st/2;y<HH;y+=st)for(let x=st/2;x<HW;x+=st){const i=(Math.floor(y)*o.width+Math.floor(x))*4,rr=d[i],gg=d[i+1],bb=d[i+2],red=rr-gg>60&&rr>140,l=red?gg/255:(rr*.3+gg*.59+bb*.11)/255,lv=Math.round((1-l)*3)/3,r=lv*st*.44;if(lv>0)T.push([x,y,r,red])}
-const q=rng(11+k);for(let i=T.length-1;i>0;i--){const j=Math.floor(q()*(i+1));[T[i],T[j]]=[T[j],T[i]]}return T}
-function hdraw(){const c=hc,I=INK[ink];c.fillStyle=I.paper;c.fillRect(0,0,HW,HH);[false,true].forEach(red=>{c.fillStyle=red?I.acc:I.ink;c.beginPath();for(const p of P)if(p.red===red&&p.r>.3){c.moveTo(p.x+p.r,p.y);c.arc(p.x,p.y,p.r,0,6.2832)}c.fill()})}
-function hmorph(k,jump){if(HW<20||HH<20)return;const T=hsample(k);while(P.length<T.length){const s=P.length?P[Math.floor(Math.random()*P.length)]:{x:HW/2,y:HH/2};P.push({x:s.x,y:s.y,vx:0,vy:0,r:0,hx:s.x,hy:s.y,hr:0,red:false})}
-P.forEach((p,i)=>{if(i<T.length){p.hx=T[i][0];p.hy=T[i][1];p.hr=T[i][2];p.red=T[i][3]}else p.hr=0;if(jump||still){p.x=p.hx;p.y=p.hy;p.r=p.hr;p.vx=p.vy=0}});if(jump||still){hdraw();P=P.filter(p=>p.hr>0)}else hgo()}
-function hgo(){if(!hrun){hrun=true;requestAnimationFrame(htick)}}
-function htick(){const R=Math.max(80,HW*.1),R2=R*R;let e=0;for(const p of P){const dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;if(d2<R2&&d2>.01){const d=Math.sqrt(d2),f=(1-d/R)*5;p.vx+=dx/d*f;p.vy+=dy/d*f}p.vx+=(p.hx-p.x)*.06;p.vy+=(p.hy-p.y)*.06;p.vx*=.8;p.vy*=.8;p.x+=p.vx;p.y+=p.vy;p.r+=(p.hr-p.r)*.1;e+=Math.abs(p.vx)+Math.abs(p.vy)+Math.abs(p.hr-p.r)}hdraw();if(home.classList.contains('on')&&(e>P.length*.02||mx>-1e3))requestAnimationFrame(htick);else{hrun=false;P=P.filter(p=>p.hr>0)}}
-if(document.fonts)document.fonts.addEventListener('loadingdone',()=>{for(const k in CACHE)delete CACHE[k];if(home.classList.contains('on'))hbuild()});
-function hbuild(){if(!home.classList.contains('on'))return;const f=fit(hcv);hc=f.c;HW=f.W;HH=f.H;if(HW>20){P=[];hmorph(hk,true);placeLabs()}}
-$('labs').innerHTML=PR.map((p,i)=>`<a class="lab mono" href="#${p.id}" data-i="${i+1}"><i>+</i>${p.a}<small>${p.n}</small></a>`).join('');
-const labs=[...document.querySelectorAll('.lab')];
-function placeLabs(){const port=HH>HW*1.05;labs.forEach((a,i)=>{const p=port?PR[i].mpos:PR[i].pos;a.style.left=Math.min(p[0]*HW,HW-290)+'px';a.style.top=(p[1]*HH)+'px'})}
-function hpick(k){if(k===hk)return;hk=k;labs.forEach(a=>a.classList.toggle('act',+a.dataset.i===k));const h=$('hint');if(k){const p=PR[k-1];h.innerHTML='';const b=document.createElement('b');b.className='area';b.textContent=p.a;h.append(b,document.createTextNode('Am Projekt '+p.n+'. Klick öffnet es.'))}else h.textContent='Fahr über die kleinen Bereiche. Klick auf den Namen: über mich.';hmorph(k,false)}
-let back=0;const backSoon=()=>{clearTimeout(back);back=setTimeout(()=>hpick(0),1100)};const backNow=()=>{clearTimeout(back);hpick(0)};
-$('toName').addEventListener('click',backNow);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&home.classList.contains('on'))backNow()});
-labs.forEach(a=>{a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){clearTimeout(back);hpick(+a.dataset.i)}});a.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')backSoon()});a.addEventListener('focus',()=>{clearTimeout(back);hpick(+a.dataset.i)});a.addEventListener('blur',backSoon);
-a.addEventListener('click',e=>{const k=+a.dataset.i;if(e.pointerType&&e.pointerType!=='mouse'&&k!==hk){e.preventDefault();hpick(k)}})});
-const onName=(x,y)=>{if(hk!==0)return false;const R=hst*.9,R2=R*R;for(const p of P){if(p.hr<=0)continue;const dx=p.hx-x,dy=p.hy-y;if(dx*dx+dy*dy<R2)return true}return false};
-home.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')home.style.cursor=onName(e.clientX,e.clientY)?'pointer':'crosshair';if(still)return;mx=e.clientX;my=e.clientY;hgo()});
-home.addEventListener('pointerleave',()=>{mx=my=-1e4;backSoon()});
-home.addEventListener('pointerdown',e=>{if(e.target.closest('a,button'))return;if(onName(e.clientX,e.clientY)){location.hash='ueber';return}if(hk!==0)backNow();if(still)return;for(const p of P){const dx=p.x-e.clientX,dy=p.y-e.clientY,d=Math.sqrt(dx*dx+dy*dy)+1,f=30*Math.exp(-d/(HW*.16));p.vx+=dx/d*f;p.vy+=dy/d*f}hgo()});
-home.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){mx=my=-1e4}});
-let hrz=0;const roHome=new ResizeObserver(()=>{clearTimeout(hrz);hrz=setTimeout(hbuild,120)});roHome.observe(home);
-
-/* Kachel mit Lupe */
-let tiles=[];
-class Tile{
-constructor(el){this.el=el;this.cv=el.querySelector('canvas');this.key=el.dataset.src;this.small=!!el.dataset.small;this.P=[];this.mx=-1e4;this.my=-1e4;this.on=false;this.run=false;this.ok=false;this.full=0;
-el.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=el.getBoundingClientRect();this.mx=e.clientX-r.left;this.my=e.clientY-r.top;this.on=true;this.go()});
-el.addEventListener('pointerleave',()=>{this.on=false;this.mx=this.my=-1e4;this.go()});
-el.addEventListener('click',e=>{if(e.pointerType==='mouse')return;this.full=this.full?0:1;this.draw()})}
-L(){return Math.max(50,Math.min(this.W,this.H)*(this.small?.3:.2))}
-build(){const s=src(this.key);if(!s)return;const f=fit(this.cv);this.c=f.c;this.W=f.W;this.H=f.H;if(this.W<10)return;
-const o=document.createElement('canvas');o.width=Math.round(this.W);o.height=Math.round(this.H);const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);cover(g,s,o.width,o.height);
-const st=Math.max(6,Math.round(this.W/(this.small?42:80))),d=g.getImageData(0,0,o.width,o.height).data,[lo,hi]=levels(d,o.width*o.height);this.P=[];
-for(let y=st/2;y<this.H;y+=st)for(let x=st/2;x<this.W;x+=st){const i=(Math.floor(y)*o.width+Math.floor(x))*4,l=Math.min(1,Math.max(0,(d[i]*.3+d[i+1]*.59+d[i+2]*.11-lo)/(hi-lo))),lv=Math.round((1-l)*4)/4,r=lv*st*.46;if(lv>0)this.P.push({hx:x,hy:y,x,y,vx:0,vy:0,r})}
-this.ok=true;this.draw()}
-draw(){if(!this.ok)return;const c=this.c,I=INK[ink],W=this.W,H=this.H,L=this.L();c.fillStyle=I.paper;c.fillRect(0,0,W,H);
-if(this.full){cover(c,src(this.key),W,H);return}
-if(this.on){c.save();c.beginPath();c.arc(this.mx,this.my,L,0,7);c.clip();cover(c,src(this.key),W,H);c.restore();c.strokeStyle=I.ink;c.lineWidth=1.5;c.beginPath();c.arc(this.mx,this.my,L,0,7);c.stroke()}
-c.fillStyle=I.ink;c.beginPath();for(const p of this.P){if(this.on){const dx=p.x-this.mx,dy=p.y-this.my;if(dx*dx+dy*dy<L*L)continue}c.moveTo(p.x+p.r,p.y);c.arc(p.x,p.y,p.r,0,6.2832)}c.fill()}
-go(){if(still){this.draw();return}if(!this.run){this.run=true;requestAnimationFrame(()=>this.tick())}}
-tick(){const R=this.L()*1.5,R2=R*R;let e=0;for(const p of this.P){if(this.on){const dx=p.x-this.mx,dy=p.y-this.my,d2=dx*dx+dy*dy;if(d2<R2&&d2>.01){const d=Math.sqrt(d2),f=(1-d/R)*2.4;p.vx+=dx/d*f;p.vy+=dy/d*f}}p.vx+=(p.hx-p.x)*.08;p.vy+=(p.hy-p.y)*.08;p.vx*=.78;p.vy*=.78;p.x+=p.vx;p.y+=p.vy;e+=Math.abs(p.vx)+Math.abs(p.vy)}this.draw();if(this.on||e>this.P.length*.01)requestAnimationFrame(()=>this.tick());else this.run=false}
-}
-let prz=0;const roPage=new ResizeObserver(()=>{clearTimeout(prz);prz=setTimeout(()=>tiles.forEach(t=>t.build()),150)});roPage.observe($('page'));
-
-/* Seiten */
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const topbar=()=>`<header class="top mono"><a href="#">← Jonas Pilling</a><nav>${PR.map(p=>`<a href="#${p.id}">${p.a}</a>`).join('')}<a href="#ueber">Über mich</a><a href="#kontakt">Kontakt</a></nav></header>`;
-function projectPage(p){const i=PR.indexOf(p),nx=PR[(i+1)%PR.length];
-if(p.id==='plakate')return topbar()+`<div class="pad"><p class="mono" style="color:var(--soft);margin:clamp(16px,3vw,40px) 0 0">Was ich kann</p><h1 class="ptitle" style="padding-top:6px">Grafikdesign</h1><p style="font:700 clamp(20px,2.2vw,30px)/1.2 'Schibsted Grotesk',sans-serif;margin:10px 0 0">Am Beispiel Plakate</p><p class="mono" style="color:var(--soft);margin:14px 0 0">Grafikdesign. Vier bis fünf Plakate, jedes mit Anlass, Format und Technik. Die Motive hier sind Platzhalter.</p>
-<div class="posters">${[0,1,2,3,4].map(k=>`<div><div class="tile" data-src="po${k}" data-small="1" style="aspect-ratio:1/1.414"><canvas></canvas></div><div class="cap mono">Plakat ${k+1}, Platzhalter</div></div>`).join('')}</div>
-<a class="next" href="#${nx.id}"><span class="mono" style="color:var(--soft)">Nächstes Projekt</span><b>${nx.a} →</b></a></div>`;
-const D=DEMO[p.id];
-return topbar()+`<div class="pad phead"><div><p class="mono" style="color:var(--soft);margin:0">Was ich kann</p><h1 class="ptitle">${({Datenvisualisierung:"Daten&shy;visualisierung",Webentwicklung:"Web&shy;entwicklung",Grafikdesign:"Grafik&shy;design"})[p.a]||p.a}</h1></div><p class="plead"><b>Am Projekt ${p.n}</b>${D.s}</p></div>
-<div class="pad"><div class="stage" data-view="0"><div class="sbar mono"><span class="dots"><i></i><i></i><i></i></span><span class="surl">${p.n.toLowerCase()}</span><span class="stabs">${D.v.length>1?D.v.map((v,k)=>`<button type="button" data-v="${k}" aria-pressed="${k===0}">${v[0]}</button>`).join(''):''}</span><a class="sfull" href="${D.v[0][1]}" target="_blank" rel="noopener">Vollbild ↗</a></div><div class="sbody"><iframe src="${D.v[0][1]}" title="${p.n}" allow="fullscreen; autoplay"></iframe></div></div></div>
-<div class="pad"><a class="next" href="#${nx.id}"><span class="mono" style="color:var(--soft)">Nächstes Projekt</span><b>${nx.a} →</b></a></div>`}
-function aboutPage(){const W=[['Seit WS 2025','Informatik und Design','Hochschule München, 3. Semester'],['Okt 2024 bis Sep 2025','Studentische Aushilfe','Aldi Süd, 12 Stunden pro Woche neben dem Studium'],['WS 2023 bis SS 2025','Geographie','Goethe-Universität Frankfurt, dann Wechsel nach München'],['2014 bis 2023','Abitur','Adolf-Reichwein-Schule, Neu-Anspach']];
-return topbar()+`<div class="pad"><p class="mono" style="color:var(--soft);margin:clamp(16px,3vw,40px) 0 0">Über mich</p><h1 class="ptitle" style="padding-top:6px">Jonas Pilling</h1><p class="lead2">Ich baue Websites, schneide Videos und mache Grafik. Meistens fange ich in Figma an und höre erst auf, wenn es im Browser oder im Schnitt läuft.</p></div>
-<div class="pad"><div class="tile" data-src="timeline" style="aspect-ratio:12/5"><canvas></canvas></div><div class="cap mono">Mein Weg als Balken, 2014 bis heute: Schule, Geographie, Aldi, Informatik und Design. Fahr mit der Maus darüber.</div></div>
-<div class="about pad">
-<section><h2>Werdegang</h2><ol class="tl">${W.map(w=>`<li><span class="mono">${w[0]}</span><div><b>${w[1]}</b><span>${w[2]}</span></div></li>`).join('')}</ol></section>
-<section class="focus"><h2>Schwerpunkte</h2><p><b>Websites und Webdesign</b>Mehrere Websites selbst gebaut, von der Idee über Figma bis zur Umsetzung. Im Studium viele Teamprojekte, in denen Konzept, Gestaltung und Umsetzung auf mehrere Leute verteilt sind. Live-Projekt: <a href="https://shop-portfolio.freedev.app">E-Commerce-Web-App der Hochschule</a>.</p><p><b>Videoproduktion</b>Schwerpunkt Schnitt mit Premiere Pro und After Effects, Effekte und Animationen, 3D-Elemente in Blender. Entstanden sind unter anderem Aftermovies von Reisen.</p><p><b>Grafikdesign</b>Plakate, Layouts und Abbildungen in Illustrator, Photoshop und InDesign. Einzelne Abbildungen wurden in wissenschaftlichen Journals veröffentlicht.</p></section>
-<section><h2>Werkzeuge</h2><ul class="tags">${['Figma','Photoshop','Illustrator','InDesign','Premiere Pro','After Effects','Blender','MS Office'].map(t=>`<li>${t}</li>`).join('')}</ul><ol class="tl"><li><span class="mono">Sicher</span><div><b>HTML, CSS</b></div></li><li><span class="mono">Grundkenntnisse</span><div><b>Python</b></div></li></ol></section>
-<section><h2>Sprachen und Interessen</h2><ol class="tl"><li><span class="mono">Deutsch</span><div><b>Muttersprache</b></div></li><li><span class="mono">Englisch</span><div><b>Fließend</b></div></li><li><span class="mono">Interessen</span><div><b>Fußball, Tennis, Fitness, Skifahren</b></div></li></ol></section>
-</div>
-<div class="pad"><a class="next" href="#kontakt"><span class="mono" style="color:var(--soft)">Kontakt</span><b>Schreib mir →</b></a></div>`}
-function contactPage(){return topbar()+`<div class="pad" style="padding-top:clamp(24px,6vw,90px)"><h1 class="big">Schreib mir.</h1><p style="font-size:clamp(18px,1.6vw,22px);max-width:40ch;margin:24px 0 0">Ich suche eine Werkstudentenstelle, in der Gestaltung und Code zusammengehören.</p>
-<div class="links"><a href="mailto:jonas.pilling04@gmail.com"><span class="mono" style="color:var(--soft)">E-Mail</span><b>jonas.pilling04@gmail.com</b></a><a href="https://www.instagram.com/jonas.267/"><span class="mono" style="color:var(--soft)">Instagram</span><b>@jonas.267</b></a></div></div>`}
-function route(){const id=decodeURIComponent(location.hash.slice(1));const p=PR.find(x=>x.id===id);const pg=$('page');
-if(!p&&id!=='kontakt'&&id!=='ueber'){pg.classList.remove('on');pg.innerHTML='';tiles=[];home.classList.add('on');document.body.classList.add('home');requestAnimationFrame(hbuild);return}
-home.classList.remove('on');document.body.classList.remove('home');pg.innerHTML=p?projectPage(p):id==='ueber'?aboutPage():contactPage();pg.classList.remove('on');void pg.offsetWidth;pg.classList.add('on');window.scrollTo(0,0);
-tiles=[...pg.querySelectorAll('.tile')].map(el=>new Tile(el));requestAnimationFrame(()=>tiles.forEach(t=>t.build()))}
-window.addEventListener('hashchange',route);
-function stageSrc(st){const p=PR.find(x=>x.id===decodeURIComponent(location.hash.slice(1)));return p&&DEMO[p.id]?DEMO[p.id].v[+st.dataset.view||0]:null}
-document.addEventListener('click',e=>{
-  const tb=e.target.closest('.stabs button');if(!tb)return;
-  const st=tb.closest('.stage');st.dataset.view=tb.dataset.v;st.querySelectorAll('.stabs button').forEach(x=>x.setAttribute('aria-pressed',x===tb));
-  const v=stageSrc(st);st.querySelector('.sfull').href=v[1];st.querySelector('iframe').src=v[1];
-});
-
-/* Bilder laden, dann starten */
-const names=window.IMG?Object.keys(window.IMG):[];
-Promise.all(names.map(n=>new Promise(res=>{const im=new Image();im.onload=()=>{IM[n]=im;res()};im.onerror=res;im.src=window.IMG[n]}))).then(()=>document.fonts?Promise.race([Promise.all(["900 40px Archivo","900 40px 'Schibsted Grotesk'"].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]):0).then(()=>{for(const k in CACHE)delete CACHE[k];route()});
-}
-</script>
+<script src="xp/data.js"></script>
+<script src="xp/icons.js"></script>
+<script src="xp/core.js"></script>
+<script src="xp/apps.js"></script>
 </body>
 </html>

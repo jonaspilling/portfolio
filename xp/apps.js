@@ -36,7 +36,7 @@ function tabDlg(id,title,ic,o){
 /* ---------- Browser ---------- */
 let B=null;
 const PAGES={home:['Jonas Pilling – Startseite',()=>homePage()],ueber:['Über mich',()=>aboutPage()],kontakt:['Kontakt',()=>contactPage()],lebenslauf:['Lebenslauf',()=>cvPage()],
-  alt:['Portfolio 2025 – alte Version',()=>`<div class="oldsite"><iframe src="index.html" title="Alte Version des Portfolios"></iframe></div>`,1]};
+  alt:['Portfolio 2025 – alte Version',()=>`<div class="oldsite"><iframe src="portfolio_2025.html" title="Alte Version des Portfolios"></iframe></div>`,1]};
 function openBrowser(page='home',view){
   if(B&&W.browser){restore(W.browser);nav(page,view);return}
   const dw=deskEl.clientWidth,dh=deskEl.clientHeight;
@@ -131,7 +131,7 @@ function openUrlDlg(){const w=openWin('openurl',{title:'Öffnen',icon:'globe',w:
   w.body.querySelector('[data-r=ok]').onclick=ok;w.body.querySelector('[data-r=no]').onclick=()=>closeWin(w);i.addEventListener('keydown',e=>{if(e.key==='Enter')ok()})}
 function aboutIE(){msgbox('Info über Explorer','<b>Explorer</b>, Version 6.0 (Portfolio-Edition)<br><br>Ein Browser im Browser. Gebaut mit HTML, CSS und JavaScript, ohne Framework. Die Projekte darin sind echte Demos und laufen unverändert.<br><br>© 2026 Jonas Pilling','info')}
 async function viewSource(){const page=B.hist[B.i],p=curProj();let name,txt;
-  const src=p&&p.v.length?(String(B.view).includes('/')?B.view:p.v[B.view][1]).split('#')[0]:page==='alt'?'index.html':null;
+  const src=p&&p.v.length?(String(B.view).includes('/')?B.view:p.v[B.view][1]).split('#')[0]:page==='alt'?'portfolio_2025.html':null;
   if(src){name=src.split('/').pop();try{txt=await(await fetch(src)).text()}catch(e){txt='<!-- Der Quelltext konnte nicht geladen werden. -->'}}
   else{name=(page==='home'?'index':page)+'.html';txt=B.pg.innerHTML.replace(/></g,'>\n<')}
   openNotepad(name,txt,{id:'src-'+name,nowrap:true,ro:true,title:`${name} [schreibgeschützt] – Editor`})}
@@ -808,7 +808,7 @@ const HELP={
     <li><b>Eigene Bilder:</b> Fotos aus Terrace und Klebekunst, jedes auch als Desktophintergrund.</li><li><b>Task-Manager</b> (Rechtsklick auf die Taskleiste): Beende ruhig mal explorer.exe.</li>
     <li><b>Benutzerkonten:</b> Bild ändern, erscheint im Startmenü und beim Anmelden.</li><li><b>Bildschirmschoner:</b> Nach ein paar Minuten ohne Eingabe. Einstellbar unter Anzeige.</li></ul>`],
   keys:['Tastenkombinationen',`<h2>Tastenkombinationen</h2><ul><li><kbd>Strg</kbd>+<kbd>Esc</kbd> Startmenü öffnen</li><li><kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>Esc</kbd> Task-Manager</li><li><kbd>F1</kbd> Hilfe</li><li><kbd>F2</kbd> Desktop-Symbol umbenennen</li><li><kbd>Entf</kbd> Symbol in den Papierkorb</li><li><kbd>Esc</kbd> Menü oder Dialog schließen</li><li>Pfeiltasten in Menüs, auf dem Desktop und in Ordnern</li></ul>`],
-  links:['Direktlinks',`<h2>Direktlinks</h2><p>Jedes Projekt hat eine eigene Adresse, z.&nbsp;B. <i>xp.html#bordbistro</i> oder <i>xp.html#terrace/1</i> für die zweite Ansicht. Damit landet man ohne Anmeldung direkt im Projekt.</p><p>Auch Programme lassen sich direkt öffnen: <i>#cmd</i>, <i>#bilder</i>, <i>#systemsteuerung</i>, <i>#lebenslauf</i>.</p>`],
+  links:['Direktlinks',`<h2>Direktlinks</h2><p>Jedes Projekt hat eine eigene Adresse, z.&nbsp;B. <i>index.html#bordbistro</i> oder <i>index.html#terrace/1</i> für die zweite Ansicht. Damit landet man ohne Anmeldung direkt im Projekt.</p><p>Auch Programme lassen sich direkt öffnen: <i>#cmd</i>, <i>#bilder</i>, <i>#systemsteuerung</i>, <i>#lebenslauf</i>.</p>`],
   druck:['Drucken',`<h2>Lebenslauf drucken</h2><p>Über <b>Start › Lebenslauf drucken</b> öffnet sich der Druckdialog deines Browsers mit einem schlichten, druckfertigen Lebenslauf. Mit „Als PDF speichern“ bekommst du ihn als Datei.</p>`],
   privacy:['Datenschutz',`<h2>Datenschutz</h2><p>Keine Cookies, kein Tracking. Einstellungen bleiben lokal in deinem Browser. Das Kontaktformular läuft über FormSubmit.</p>`],
   kontakt:['Kontakt',`<h2>Kontakt</h2><p>Ich suche eine Werkstudentenstelle, in der Gestaltung und Code zusammengehören.</p><p><a href="#" data-h="mail">Nachricht an Jonas schreiben</a> · <a href="#" data-h="abook">Visitenkarte</a></p>`]};
