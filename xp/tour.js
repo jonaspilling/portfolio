@@ -36,7 +36,8 @@ function startTour(){endTour(true);document.querySelector('.balloon')?.remove();
   <div class="trs"><span class="trbar"><i></i></span><span class="trn"></span></div>
   <div class="trf"><button class="xpbtn" data-t="skip">Überspringen</button><button class="xpbtn def" data-t="next">Weiter ›</button></div>`;
   const ring=document.createElement('div');ring.id='tourRing';const arrow=document.createElement('div');arrow.id='tourArrow';
-  arrow.innerHTML='<svg viewBox="0 0 40 46" aria-hidden="true"><path d="M13 2h14v22h10L20 44 3 24h10z" fill="#ffd34a" stroke="#8a5a00" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 5h4v20h-4z" fill="#fff3b8"/></svg>';
+  /* XP-Mauszeiger (Spitze oben links) mit Klickwelle; auf Touchgeräten ein Fingertipp-Punkt */
+  arrow.innerHTML='<i class="ripple"></i><i class="ripple r2"></i><svg class="cur" viewBox="0 0 14 22" aria-hidden="true"><path d="M1 1v16.2l3.9-3.8 2.6 6.4 2.7-1.1-2.6-6.3h5.5z" fill="#fff" stroke="#000" stroke-width="1" stroke-linejoin="round"/></svg><i class="dot"></i>';
   document.body.append(ring,arrow,card);
   tour={i:-1,card,ring,arrow,st:{},t:0,wait:0};
   card.addEventListener('click',e=>{const a=e.target.closest('[data-t]')?.dataset.t;if(a==='skip')endTour();else if(a==='next')tourStep(tour.i+1);else if(a==='done')endTour()});
@@ -63,8 +64,12 @@ function place(el){const {ring,arrow,card}=tour;
   if(!el){ring.style.display=arrow.style.display='none';card.classList.remove('top');return}
   const r=el.getBoundingClientRect(),pad=4;
   Object.assign(ring.style,{display:'block',left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
-  const up=r.top<70;arrow.classList.toggle('up',up);
-  Object.assign(arrow.style,{display:'block',left:Math.max(4,Math.min(innerWidth-40,r.left+r.width/2-20))+'px',top:(up?r.bottom+pad+4:r.top-pad-50)+'px'});
+  /* Spitze rechts von der Mitte, bei Symbolen aufs Bild, damit die Beschriftung lesbar bleibt; Doppelklick bei Symbolen und Dateien */
+  const touch=touchy(),two=!touch&&!!el.closest('.dicon,.files [data-i]');
+  arrow.classList.toggle('touch',touch);arrow.classList.toggle('dbl',two);
+  const icon=!!el.closest('.dicon,.files [data-i]');
+  const tx=touch?r.left+r.width/2:r.left+(icon?Math.min(r.width*.62,48):Math.min(r.width*.78,130)),ty=touch?r.top+r.height/2:r.top+r.height*(icon?.3:.55);
+  Object.assign(arrow.style,{display:'block',left:Math.max(2,Math.min(innerWidth-30,tx))+'px',top:Math.max(2,Math.min(innerHeight-46,ty))+'px'});
   /* Karte nicht über das Ziel legen */
   card.classList.remove('top');const k=card.getBoundingClientRect();
   if(!(r.right<k.left||r.left>k.right||r.bottom<k.top||r.top>k.bottom))card.classList.add('top')}
