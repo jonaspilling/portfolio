@@ -708,7 +708,7 @@ table.kv td:first-child{color:#444;white-space:nowrap}
 #tour .trf{display:flex;justify-content:flex-end;gap:6px}
 #tourRing{position:fixed;z-index:8050;display:none;border:3px solid #ffb000;border-radius:6px;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 16px 4px rgba(255,170,0,.6);animation:trpulse 1.1s ease-in-out infinite;transition:left .2s,top .2s,width .2s,height .2s}
 #tourArrow{position:fixed;z-index:8051;display:none;width:0;height:0;pointer-events:none}
-#tourArrow .cur{position:absolute;left:-1px;top:-1px;width:21px;height:33px;filter:drop-shadow(2px 2px 1px rgba(0,0,0,.4));transform-origin:1px 1px;animation:trcur 1.8s ease-in-out infinite}
+#tourArrow .cur{position:absolute;left:0;top:0;width:24px;height:38px;image-rendering:pixelated;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.35));transform-origin:0 0;animation:trcur 1.8s ease-in-out infinite}
 #tourArrow .ripple{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid #ffb000;box-shadow:0 0 6px rgba(255,170,0,.7);opacity:0;animation:trrip 1.8s ease-out infinite}
 #tourArrow .r2{display:none}
 #tourArrow.dbl .cur{animation-name:trcur2}#tourArrow.dbl .r2{display:block;animation-name:trrip2}
