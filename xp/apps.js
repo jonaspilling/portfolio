@@ -86,7 +86,7 @@ function openBrowser(page='home',view){
     else if(a==='print')OPEN.print();
     else if(a==='pane')togglePane();
     else if(a==='go')go();
-    else if(a==='links')menu(...below(ab),PR.map(p=>({t:p.n,f:()=>nav(p.id)})));
+    else if(a==='links')menu(...below(ab),[...PR.map(p=>({t:p.n,ic:p.ic,f:()=>nav(p.id)})),0,{t:'Lebenslauf',ic:'htm',f:()=>nav('lebenslauf')}]);
     else if(a==='adrop'){const r=q('.addr .field').getBoundingClientRect();const m=menu(r.left,r.bottom,['home',...PR.map(p=>p.id),'ueber','lebenslauf','kontakt'].map(id=>({t:HOST+(id==='home'?'':id),f:()=>nav(id)})));m.style.minWidth=r.width+'px'}
   });
   B.bv.addEventListener('pointerover',e=>{const l=e.target.closest('[data-p],a[href],[data-open]');if(!B)return;B.st.textContent=l?(l.dataset.p?HOST+(l.dataset.p==='home'?'':l.dataset.p):l.href||'Startet: '+l.dataset.open):B.done||'Fertig'});
@@ -252,10 +252,10 @@ function openExplorer(loc,tree){
     const r=e.target.closest('[data-run]');if(r){w.fns[+r.dataset.run](w);return}
     if(e.target.closest('[data-show]')){w.showHidden=true;renderEx(w);return}
     const th=e.target.closest('[data-sort]');if(th){const k=th.dataset.sort;w.sort={k,dir:w.sort.k===k?-w.sort.dir:1};renderEx(w);return}
-    const f=e.target.closest('.files [data-i]');if(f){const i=+f.dataset.i;if(e.ctrlKey||e.metaKey){w.sel.has(i)?w.sel.delete(i):w.sel.add(i);selSet(w,[...w.sel])}else selSet(w,[i]);if(e.pointerType&&e.pointerType!=='mouse')w.items[i].open(w);return}
+    const f=e.target.closest('.files [data-i]');if(f){const i=+f.dataset.i;if(e.ctrlKey||e.metaKey){w.sel.has(i)?w.sel.delete(i):w.sel.add(i);selSet(w,[...w.sel])}else selSet(w,[i]);if(isTap(e))w.items[i].open(w);return}
     if(e.target.closest('.files'))selSet(w,[]);
   });
-  w.body.addEventListener('dblclick',e=>{const f=e.target.closest('.files [data-i]');if(f)w.items[+f.dataset.i].open(w)});
+  w.body.addEventListener('dblclick',e=>{const f=e.target.closest('.files [data-i]');if(f&&!isTap(e))w.items[+f.dataset.i].open(w)});
   w.body.addEventListener('keydown',e=>{if(!e.target.closest('.files'))return;const s=[...w.sel];
     if(e.key==='Enter'&&s.length){e.preventDefault();w.items[s[0]].open(w)}else if(e.key==='Backspace'&&LOC[w.loc].up){e.preventDefault();w.nav(LOC[w.loc].up)}
     else if(e.key==='Delete'&&s.length)delMsg(w.items[s[0]]);else if(e.key==='F2'&&s.length)delMsg(w.items[s[0]],1);
@@ -707,8 +707,8 @@ function openSearch(q0=''){const w=openWin('search',{title:'Suchergebnisse',icon
       w.body.querySelector('.sst').textContent=`${w.res.length} Objekt(e) gefunden`;setTitle(w,`Suchergebnisse für „${q}“`)};
     w.run=run;
     w.body.addEventListener('click',e=>{const s=e.target.closest('[data-s]')?.dataset.s;if(s==='go')run();if(s==='clr'){inp.value='';run();inp.focus()}if(s==='ask'){e.preventDefault();OPEN.mail({subject:'Frage: '+inp.value})}
-      const r=e.target.closest('[data-i]');if(r){w.body.querySelectorAll('[data-i]').forEach(x=>x.classList.toggle('sel',x===r));if(e.pointerType&&e.pointerType!=='mouse')w.res[+r.dataset.i].open()}});
-    w.body.addEventListener('dblclick',e=>{const r=e.target.closest('[data-i]');if(r)w.res[+r.dataset.i].open()});
+      const r=e.target.closest('[data-i]');if(r){w.body.querySelectorAll('[data-i]').forEach(x=>x.classList.toggle('sel',x===r));if(isTap(e))w.res[+r.dataset.i].open()}});
+    w.body.addEventListener('dblclick',e=>{const r=e.target.closest('[data-i]');if(r&&!isTap(e))w.res[+r.dataset.i].open()});
     w.body.addEventListener('change',e=>{if(e.target.dataset.c)run()});
     inp.addEventListener('keydown',e=>{if(e.key==='Enter')run()});
     menubar(w.body.querySelector('.menubar'),[['Datei',()=>[{t:'Neue Suche',f:()=>{inp.value='';run()}},0,{t:'Schließen',f:()=>closeWin(w)}]],['Bearbeiten',()=>[{t:'Alles markieren',dis:1}]],['Ansicht',()=>[{t:'Details',radio:1,f:()=>{}}]],helpMenu('Suche')]);
@@ -802,6 +802,7 @@ function openCmd(){const w=openWin('cmd',{title:'Eingabeaufforderung',icon:'exe'
 /* ---------- Hilfe ---------- */
 const HELP={
   start:['Erste Schritte',`<h2>Willkommen bei Portfolio XP</h2><p>Das ist mein Portfolio, gebaut wie ein Computer von 2001. Alles, was du siehst, ist echtes HTML, CSS und JavaScript, ohne Framework.</p>
+    <p><a href="#" data-h="tour">Rundgang starten</a>: in sechs Schritten durch das Wichtigste.</p>
     <h3>So geht's</h3><ul><li><b>Doppelklick</b> auf ein Symbol öffnet es, ein Klick markiert es.</li><li>Alle Projekte laufen im <b>Browser</b> (Symbol „Internet“). Die Links-Leiste springt direkt zu jedem Projekt.</li><li>Fenster lassen sich an der Titelleiste verschieben und an der Ecke rechts unten größer ziehen.</li><li><b>Rechtsklick</b> funktioniert fast überall.</li></ul>`],
   projekte:['Projekte ansehen',`<h2>Projekte ansehen</h2><ul>${PR.map(p=>`<li><a href="#" data-h="p:${p.id}">${esc(p.n)}</a>: ${esc(p.a)}</li>`).join('')}</ul><p>Links im Browser zeigt die Projektinfo Rolle, Technik und Zahlen. Über <b>Ansicht › Projektinfo</b> blendest du sie ein oder aus. Mit <b>Ansicht › Quelltext anzeigen</b> siehst du den echten Code der Demo.</p>`],
   details:['Versteckte Details',`<h2>Versteckte Details</h2><p>Vieles hier lässt sich benutzen und hat etwas mit mir zu tun:</p><ul>

@@ -2,6 +2,9 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Touch: ein Tipp öffnet, was mit der Maus ein Doppelklick öffnet. Safari nennt beim click keine Zeigerart, darum zählt das letzte pointerdown */
+let lastPT='mouse';addEventListener('pointerdown',e=>{lastPT=e.pointerType||'mouse'},{capture:true,passive:true});
+const isTap=e=>!!(e&&e.pointerType&&e.pointerType!=='mouse')||lastPT==='touch'||lastPT==='pen';
 const absU=u=>u&&!u.startsWith('data:')?new URL(u,location.href).href:u;
 const icon=x=>IC[x]||x||'';
 const OPEN={};
@@ -279,8 +282,8 @@ function iconMenu(b,x,y){const k=b.dataset.k,d=dOf(k);
   menu(x,y,items)}
 let dragSkip=false;
 iconsEl.addEventListener('click',e=>{const b=e.target.closest('.dicon');if(!b||dragSkip)return;
-  if(e.ctrlKey||e.metaKey)b.classList.toggle('sel');else selIcons([b]);if(e.pointerType&&e.pointerType!=='mouse')openIcon(b.dataset.k)});
-iconsEl.addEventListener('dblclick',e=>{const b=e.target.closest('.dicon');if(b&&!e.target.closest('input'))openIcon(b.dataset.k)});
+  if(e.ctrlKey||e.metaKey)b.classList.toggle('sel');else selIcons([b]);if(isTap(e))openIcon(b.dataset.k)});
+iconsEl.addEventListener('dblclick',e=>{const b=e.target.closest('.dicon');if(b&&!isTap(e)&&!e.target.closest('input'))openIcon(b.dataset.k)});
 iconsEl.addEventListener('keydown',e=>{const b=e.target.closest('.dicon');if(!b||e.target.tagName==='INPUT')return;
   if(e.key==='Enter'){e.preventDefault();openIcon(b.dataset.k)}else if(e.key==='F2'){e.preventDefault();if(!dOf(b.dataset.k).fix||b.dataset.k==='dokumente')renameIcon(b)}else if(e.key==='Delete')deleteIcon(b);
   else if(/^Arrow/.test(e.key)){e.preventDefault();const r=b.getBoundingClientRect(),dx={ArrowLeft:-1,ArrowRight:1}[e.key]||0,dy={ArrowUp:-1,ArrowDown:1}[e.key]||0;
@@ -335,7 +338,7 @@ sb.innerHTML=IC.flag+'start';sb.title='Klicken Sie hier, um zu beginnen.';
 document.querySelectorAll('.wordmark').forEach(w=>w.insertAdjacentHTML('afterbegin',`<span class="flag">${IC.flag}</span>`));
 const ALLP=()=>[{t:'Internet Explorer',ic:'globe',f:()=>openBrowser(SET.home)},{t:'E-Mail',ic:'mail',f:()=>OPEN.mail()},0,
   {t:'Meine Projekte',ic:'projfolder',sub:PR.map(p=>({t:p.n,ic:p.ic,f:()=>openBrowser(p.id)}))},
-  {t:'Zubehör',ic:'folder',sub:[{t:'Adressbuch',ic:'vcard',f:()=>OPEN.abook()},{t:'Bild- und Faxanzeige',ic:'img',f:()=>OPEN.viewer()},{t:'Editor',ic:'note',f:()=>OPEN.editor()},{t:'Eingabeaufforderung',ic:'exe',f:()=>OPEN.cmd()},
+  {t:'Zubehör',ic:'folder',sub:[{t:'Adressbuch',ic:'vcard',f:()=>OPEN.abook()},{t:'Bild- und Faxanzeige',ic:'img',f:()=>OPEN.viewer()},{t:'Editor',ic:'note',f:()=>OPEN.editor()},{t:'Eingabeaufforderung',ic:'exe',f:()=>OPEN.cmd()},{t:'Rundgang durch Portfolio XP',ic:'help',f:()=>startTour()},
     {t:'Systemprogramme',ic:'folder',sub:[{t:'Systeminformationen',ic:'computer',f:()=>OPEN.sysinfo()},{t:'Systemwiederherstellung',ic:'restore',f:()=>OPEN.sysinfo(5)},{t:'Task-Manager',ic:'taskmgr',f:()=>OPEN.taskmgr()}]}]},
   {t:'Autostart',ic:'folder',sub:[{t:'Willkommen',ic:'info',f:welcomeBalloon}]},0,{t:'Hilfe und Support',ic:'help',f:()=>OPEN.help()}];
 function closeStart(){if(!sm.classList.contains('on'))return;sm.classList.remove('on');sb.classList.remove('on');sb.setAttribute('aria-expanded','false');closeMenus()}
@@ -392,7 +395,7 @@ const boot=$('boot'),wel=$('welcome'),shut=$('shut'),black=$('black');
 function doBoot(){black.classList.remove('on');boot.classList.add('on');wel.classList.add('hide');let done=false;
   const next=()=>{if(done)return;done=true;boot.classList.remove('on');if(!booted)showWelcome()};setTimeout(next,still?400:2600);boot.onclick=next}
 function showWelcome(){wel.classList.remove('hide','gone','hi');wel.querySelector('.hello').textContent='Willkommen';$('login').focus()}
-function login(){snd('start');wel.classList.add('hi');setTimeout(()=>{wel.classList.add('gone');setTimeout(()=>wel.classList.add('hide'),600);booted=true;const d=pendingDeep;pendingDeep=null;if(d)openDeep(...d);else openDoc('willkommen.txt');setTimeout(welcomeBalloon,900)},still?100:1200)}
+function login(){snd('start');wel.classList.add('hi');setTimeout(()=>{wel.classList.add('gone');setTimeout(()=>wel.classList.add('hide'),600);booted=true;const d=pendingDeep;pendingDeep=null;if(d)openDeep(...d);else openDoc('willkommen.txt');setTimeout(()=>SET.tourDone?welcomeBalloon():startTour(),900)},still?100:1200)}
 function logoff(){closeStart();Object.values(W).forEach(w=>closeWin(w,true));opened=0;booted=false;history.replaceState(null,'',location.pathname);showWelcome()}
 $('login').onclick=login;
 $('welOff').querySelector('i').innerHTML=IC.power;$('welOff').onclick=()=>powerOff();

@@ -1,6 +1,6 @@
 /* Portfolio XP: Desktop im Stil von 2001. Alle Symbole sind selbst gezeichnetes SVG. */
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;overflow:hidden}
+html,body{height:100%;margin:0;overflow:hidden;touch-action:manipulation}
 .pre #desk,.pre #taskbar,.pre #welcome{visibility:hidden}
 body{font:11px/1.35 Tahoma,Verdana,'Segoe UI',sans-serif;color:#000;background:#000;user-select:none;-webkit-user-select:none;
   cursor:var(--cur-arrow),default}
@@ -693,3 +693,24 @@ table.kv td:first-child{color:#444;white-space:nowrap}
 .gauge::before{content:'';position:absolute;left:14px;right:14px;bottom:20px;top:6px;background:repeating-linear-gradient(#003000 0 2px,transparent 2px 4px)}
 .gauge::after{content:'';position:absolute;left:14px;right:14px;bottom:20px;height:calc((100% - 26px) * var(--v,0));background:repeating-linear-gradient(#0f0 0 2px,transparent 2px 4px)}
 .gauge b{color:#0f0;font:11px Tahoma;position:relative;z-index:1}
+
+/* Rundgang: gelbe Karte wie die Sprechblasen, Fortschritt in grünen Blöcken, pulsierender Rahmen */
+#tour{position:fixed;right:12px;bottom:42px;z-index:8060;width:310px;max-width:calc(100vw - 16px);background:#ffffe1;border:1px solid #000;border-radius:7px;box-shadow:2px 3px 8px rgba(0,0,0,.35);padding:8px 10px 10px;animation:xpfade .2s ease-out}
+#tour.top{bottom:auto;top:12px}
+#tour .trh{display:flex;align-items:center;gap:6px;margin-bottom:5px}#tour .trh svg{width:16px;height:16px;flex:none}#tour .trh b{flex:1}
+#tour .trx{border:0;background:none;font:bold 15px/1 Tahoma,sans-serif;color:#555;padding:0 3px;cursor:var(--cur-hand),pointer}#tour .trx:hover{color:#000}
+#tour .trt{display:block;font-size:12px;color:#0b3a9e;margin-bottom:2px}
+#tour .trp{margin:0 0 8px;line-height:1.45;min-height:3em}
+#tour .trs{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#tour .trbar{flex:1;height:14px;padding:2px;border:1px solid #7f9db9;border-radius:3px;background:#fff;box-shadow:inset 1px 1px 1px rgba(0,0,0,.12)}
+#tour .trbar i{display:block;height:100%;width:0;background:linear-gradient(#a6ef9b,#37d23a 45%,#1fb81f 55%,#68e05a);-webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px);mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px);transition:width .4s}
+#tour .trn{color:#555;white-space:nowrap}
+#tour .trf{display:flex;justify-content:flex-end;gap:6px}
+#tourRing{position:fixed;z-index:8050;display:none;border:3px solid #ffb000;border-radius:6px;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 16px 4px rgba(255,170,0,.6);animation:trpulse 1.1s ease-in-out infinite;transition:left .2s,top .2s,width .2s,height .2s}
+#tourArrow{position:fixed;z-index:8051;display:none;width:40px;height:46px;pointer-events:none;animation:trbob .9s ease-in-out infinite;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35))}
+#tourArrow svg{width:100%;height:100%;display:block}
+#tourArrow.up svg{transform:rotate(180deg)}
+@keyframes trpulse{50%{box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 26px 9px rgba(255,170,0,.85);border-color:#ffd34a}}
+@keyframes trbob{50%{translate:0 7px}}
+#tourArrow.up{animation-name:trbobup}@keyframes trbobup{50%{translate:0 -7px}}
+@media (max-width:720px){#tour{left:8px;right:8px;width:auto;bottom:56px;font-size:13px}#tour .trt{font-size:14px}#tour .xpbtn{height:30px}}
