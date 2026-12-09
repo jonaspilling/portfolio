@@ -2,7 +2,6 @@
 const MAIL='jonas.pilling04@gmail.com',IG='https://www.instagram.com/jonas.267/',HOST='http://www.jonas-pilling.de/';
 /* Kontaktformular: FormSubmit (statische Seite, kein eigener Server). Nach der ersten Bestätigung kann hier der zufällige Code statt der Adresse stehen. */
 const MAIL_ENDPOINT='https://formsubmit.co/ajax/'+MAIL;
-const IMG=window.IMG||{};
 
 const PR=[
 {id:'bordbistro',n:'Bordbistro',a:'Datenvisualisierung',ic:'map',k:'Uni-Projekt, Information Design',
@@ -60,12 +59,12 @@ const STADIUMS=[['waldstadion','Waldstadion Frankfurt','jpeg'],['veltins-arena',
 const POSTERS=[['derby','Plakat Derby TSV Haunstetten.jpg','Plakat: Derby, TSV Haunstetten gegen TV Augsburg, Badminton'],['typo-1','Typo-Plakat 1 Route Irish.jpg','Typografie-Plakat 1 von 3: Einsatzbericht Route Irish, Bagdad 2006'],['typo-2','Typo-Plakat 2 Fallujah.jpg','Typografie-Plakat 2 von 3: Einsatzbericht Fallujah 2007'],['typo-3','Typo-Plakat 3 Bagdad.jpg','Typografie-Plakat 3 von 3: Einsatzbericht Bagdad 2007']];
 const PICS=[
  ...POSTERS.map(([id,n,c])=>({n,src:'images/poster/'+id+'.jpg',g:'Plakate',c,p:'plakate'})),
- ...(IMG.shirt?[{n:'Shirt-Drop.jpg',src:IMG.shirt,g:'Klebekunst',c:'Klebekunst: Shirt-Drop mit Rückenprint',p:'klebekunst'}]:[]),
- ...(IMG.sticker?[{n:'Sticker Rebelling Kids.jpg',src:IMG.sticker,g:'Klebekunst',c:'Klebekunst: Sticker „Rebelling Kids“, Drop 1',p:'klebekunst'}]:[]),
+ {n:'Shirt-Drop.jpg',src:'xp/img/shirt-drop.jpg',g:'Klebekunst',c:'Klebekunst: Shirt-Drop mit Rückenprint',p:'klebekunst'},
+ {n:'Sticker Rebelling Kids.jpg',src:'xp/img/sticker-rebelling-kids.jpg',g:'Klebekunst',c:'Klebekunst: Sticker „Rebelling Kids“, Drop 1',p:'klebekunst'},
  {n:'Sticker Waldstadion.png',src:'demos/klebekunst/images/sticker1.png',g:'Klebekunst',c:'Klebekunst: Sticker „Waldstadion“',p:'klebekunst',v:1},
  {n:'Sticker Schwenker.png',src:'demos/klebekunst/images/sticker3.png',g:'Klebekunst',c:'Klebekunst: Sticker „Schwenker“',p:'klebekunst',v:1},
  {n:'Entscheidungsbaum.svg',src:'xp/img/entscheidungsbaum.svg',g:'Cargarantie',c:'Cargarantie: Entscheidungsbaum der Prüfregeln',p:'cargarantie'},
- ...(IMG.skizze?[{n:'Skizze Übersicht.jpg',src:IMG.skizze,g:'Terrace',c:'Terrace: Skizze der Übersicht, von Hand',p:'terrace'}]:[]),
+ {n:'Skizze Übersicht.jpg',src:'xp/img/terrace-skizze.jpg',g:'Terrace',c:'Terrace: Skizze der Übersicht, von Hand',p:'terrace'},
  ...STADIUMS.map(([slug,name,ext])=>({n:name+'.'+ext.replace('jpeg','jpg'),src:`demos/terrace/images/${slug}.${ext}`,g:'Terrace: Stadien',c:'Terrace: '+name,p:'terrace',src2:`demos/terrace/items/${slug}.html`}))
 ];
 

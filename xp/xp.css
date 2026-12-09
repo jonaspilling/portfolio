@@ -1,6 +1,7 @@
 /* Portfolio XP: Desktop im Stil von 2001. Alle Symbole sind selbst gezeichnetes SVG. */
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
+.pre #desk,.pre #taskbar,.pre #welcome{visibility:hidden}
 body{font:11px/1.35 Tahoma,Verdana,'Segoe UI',sans-serif;color:#000;background:#000;user-select:none;-webkit-user-select:none;
   cursor:var(--cur-arrow),default}
 body.busy,body.busy *{cursor:var(--cur-busy),progress!important}
@@ -34,6 +35,7 @@ svg{display:block}
 .bootbar{margin-top:70px;width:156px;height:20px;border:2px solid #b2b2b2;border-radius:5px;padding:2px;overflow:hidden;position:relative}
 .bootbar i{position:absolute;top:2px;width:9px;height:12px;border-radius:2px;background:linear-gradient(#a6caf5,#2b62d9 45%,#1a46b7 55%,#7fb0f2);animation:boot 2s linear infinite}
 .bootbar i:nth-child(2){animation-delay:.12s}.bootbar i:nth-child(3){animation-delay:.24s}
+@keyframes xpfade{from{opacity:0}to{opacity:1}}
 @keyframes boot{from{left:-34px}to{left:160px}}
 #boot .copy{position:absolute;left:28px;bottom:22px;font-size:12px;color:#aaa}
 
@@ -87,7 +89,7 @@ svg{display:block}
 #lasso{position:absolute;border:1px solid #316ac5;background:rgba(49,106,197,.25);pointer-events:none;display:none;z-index:4}
 
 /* ---------- Menüs (Kontext, Menüleisten, Untermenüs) ---------- */
-.pop{position:fixed;z-index:8000;min-width:150px;padding:2px;background:#fff;border:1px solid #aca899;box-shadow:2px 2px 2px rgba(0,0,0,.35)}
+.pop{animation:xpfade .14s ease-out;position:fixed;z-index:8000;min-width:150px;padding:2px;background:#fff;border:1px solid #aca899;box-shadow:2px 2px 2px rgba(0,0,0,.35)}
 .pop .mi{display:flex;width:100%;align-items:center;gap:6px;padding:3px 18px 3px 4px;border:0;background:none;text-align:left;white-space:nowrap;position:relative;min-height:20px}
 .pop .mi .ck{width:16px;flex:none;text-align:center;font-style:normal}
 .pop .mi .mic{width:16px;height:16px;flex:none}
@@ -101,7 +103,7 @@ svg{display:block}
 .pop hr{border:0;border-top:1px solid #aca899;margin:3px 1px}
 
 /* ---------- Tooltips ---------- */
-#tip{position:fixed;z-index:9900;max-width:320px;padding:2px 5px 3px;background:#ffffe1;border:1px solid #000;color:#000;pointer-events:none;display:none;box-shadow:1px 1px 2px rgba(0,0,0,.25)}
+#tip{animation:xpfade .2s ease-out;position:fixed;z-index:9900;max-width:320px;padding:2px 5px 3px;background:#ffffe1;border:1px solid #000;color:#000;pointer-events:none;display:none;box-shadow:1px 1px 2px rgba(0,0,0,.25)}
 
 /* ---------- Fenster ---------- */
 .win{position:absolute;display:flex;flex-direction:column;min-width:250px;min-height:120px;background:#ece9d8;border-radius:8px 8px 0 0;overflow:hidden;resize:both;
@@ -194,7 +196,32 @@ select.xpinput{padding:0 1px}
 fieldset.grpbox{border:1px solid #d0d0bf;border-radius:4px;padding:6px 10px 10px;margin:0}
 fieldset.grpbox legend{color:#0046d5;padding:0 3px}
 .chk{display:flex;align-items:center;gap:6px}
-.xprange{width:100%;accent-color:#2c63d8}
+.xprange{width:100%}
+/* Checkboxen und Optionsfelder wie in Luna: weißes Kästchen, grüner Haken, oranger Schein beim Überfahren */
+input[type=checkbox],input[type=radio]{-webkit-appearance:none;appearance:none;flex:none;width:13px;height:13px;margin:0 3px 0 0;border:1px solid #1c5180;background:linear-gradient(135deg,#dcdcd7,#fff 80%) center/100% 100% no-repeat;vertical-align:-2px;position:relative;cursor:inherit}
+input[type=radio]{border-radius:50%;border-color:#1c5180}
+input[type=checkbox]:hover:not(:disabled),input[type=radio]:hover:not(:disabled){box-shadow:inset 0 0 0 1px #fdd889,inset 0 0 0 2px #fbc761}
+input[type=checkbox]:active:not(:disabled),input[type=radio]:active:not(:disabled){background:linear-gradient(135deg,#b0b0a7,#e3e1dc)}
+input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11'%3E%3Cpath d='M2 5.2l2.3 2.4L9 2.8' fill='none' stroke='%2321a121' stroke-width='2'/%3E%3C/svg%3E") center/9px 9px no-repeat,linear-gradient(135deg,#dcdcd7,#fff 80%)}
+input[type=radio]:checked::after{content:'';position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a6ef95,#3dbb2d 55%,#178a0f)}
+input[type=checkbox]:disabled,input[type=radio]:disabled{border-color:#cac8bb;background:#fff}
+input[type=checkbox]:disabled:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11'%3E%3Cpath d='M2 5.2l2.3 2.4L9 2.8' fill='none' stroke='%23cac8bb' stroke-width='2'/%3E%3C/svg%3E") center/9px 9px no-repeat,#fff}
+input[type=radio]:disabled:checked::after{background:#cac8bb}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:1px dotted #000;outline-offset:2px}
+/* Schieberegler wie die XP-Trackbar: flache Rille, spitzer Regler mit grüner Kante */
+input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:none;cursor:inherit;padding:0;margin:0}
+input[type=range]:focus{outline:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border:1px solid;border-color:#9d9c99 #fff #fff #9d9c99;border-radius:2px;background:#ecebe6;box-shadow:inset 1px 1px #d6d4c8}
+input[type=range]::-moz-range-track{height:2px;border:1px solid;border-color:#9d9c99 #fff #fff #9d9c99;border-radius:2px;background:#ecebe6}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:21px;margin-top:-9px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 21'%3E%3ClinearGradient id='g' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23e3e2dc'/%3E%3C/linearGradient%3E%3Cpath d='M.5.5h10v14.3l-5 5.5-5-5.5z' fill='url(%23g)' stroke='%238297b5'/%3E%3Cpath d='M1.6 14.6l3.9 4.3 3.9-4.3' fill='none' stroke='%2334c22e' stroke-width='1.4'/%3E%3C/svg%3E") center/11px 21px no-repeat}
+input[type=range]::-moz-range-thumb{width:11px;height:21px;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 21'%3E%3Cpath d='M.5.5h10v14.3l-5 5.5-5-5.5z' fill='%23f4f3ee' stroke='%238297b5'/%3E%3Cpath d='M1.6 14.6l3.9 4.3 3.9-4.3' fill='none' stroke='%2334c22e' stroke-width='1.4'/%3E%3C/svg%3E") center/11px 21px no-repeat}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:active::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 21'%3E%3ClinearGradient id='g' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23e3e2dc'/%3E%3C/linearGradient%3E%3Cpath d='M.5.5h10v14.3l-5 5.5-5-5.5z' fill='url(%23g)' stroke='%238297b5'/%3E%3Cpath d='M1.6 14.6l3.9 4.3 3.9-4.3' fill='none' stroke='%23f8a91e' stroke-width='1.4'/%3E%3C/svg%3E")}
+input[type=range]:focus-visible{outline:1px dotted #000;outline-offset:1px}
+/* Auswahlliste mit dem hellblauen XP-Pfeilknopf */
+select.xpinput{-webkit-appearance:none;appearance:none;padding:0 20px 0 3px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 19'%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e2ebfe'/%3E%3Cstop offset='1' stop-color='%23b3c9f5'/%3E%3C/linearGradient%3E%3Crect x='.5' y='.5' width='16' height='18' rx='2.5' fill='url(%23g)' stroke='%23b9cdf8'/%3E%3Cpath d='M5 8l3.5 3.5L12 8' fill='none' stroke='%234d6185' stroke-width='2'/%3E%3C/svg%3E") right 1px center/16px 17px no-repeat;cursor:inherit}
+select.xpinput:hover{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 19'%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fdffff'/%3E%3Cstop offset='1' stop-color='%23c4daff'/%3E%3C/linearGradient%3E%3Crect x='.5' y='.5' width='16' height='18' rx='2.5' fill='url(%23g)' stroke='%23cadcff'/%3E%3Cpath d='M5 8l3.5 3.5L12 8' fill='none' stroke='%234d6185' stroke-width='2'/%3E%3C/svg%3E")}
+select.xpinput:focus-visible{outline:0;box-shadow:inset 0 0 0 1px #fff,inset 0 0 0 2px #316ac5}
+.sndlist .off{color:#8a8a8a}.sndlist .off svg{opacity:.3;filter:grayscale(1)}
 
 /* Aufgabenbereich (blau, links) */
 .pane{flex:none;width:200px;overflow:auto;padding:12px 11px;background:linear-gradient(#7ba2e7,#6375d6)}
@@ -413,7 +440,10 @@ table.det td.th16{width:16px;height:16px;background:center/cover;flex:none;borde
 .clockbox svg{width:140px;height:140px}
 /* Lautstärke-Popup */
 .volpop{position:fixed;z-index:8100;width:74px;padding:8px 6px;background:#ece9d8;border:1px solid #919b9c;box-shadow:2px 2px 4px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;gap:6px}
-.volpop input[type=range]{writing-mode:vertical-lr;direction:rtl;height:110px;width:22px;accent-color:#2c63d8}
+.volpop input[type=range]{writing-mode:vertical-lr;direction:rtl;height:110px;width:22px}
+.volpop input[type=range]::-webkit-slider-runnable-track{width:4px;height:auto;margin:0 auto}
+.volpop input[type=range]::-webkit-slider-thumb{width:21px;height:11px;margin:0 0 0 -9px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 11'%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23e3e2dc'/%3E%3C/linearGradient%3E%3Cpath d='M.5.5h14.3l5.5 5-5.5 5H.5z' fill='url(%23g)' stroke='%238297b5'/%3E%3Cpath d='M14.6 1.6l4.3 3.9-4.3 3.9' fill='none' stroke='%2334c22e' stroke-width='1.4'/%3E%3C/svg%3E");background-size:21px 11px}
+.volpop input[type=range]:hover::-webkit-slider-thumb,.volpop input[type=range]:active::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 11'%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23e3e2dc'/%3E%3C/linearGradient%3E%3Cpath d='M.5.5h14.3l5.5 5-5.5 5H.5z' fill='url(%23g)' stroke='%238297b5'/%3E%3Cpath d='M14.6 1.6l4.3 3.9-4.3 3.9' fill='none' stroke='%23f8a91e' stroke-width='1.4'/%3E%3C/svg%3E")}
 /* Anzeige-Eigenschaften */
 .mon{width:184px;height:162px;flex:none;position:relative;margin:0 auto}
 .mon .scr{position:absolute;left:17px;top:16px;width:150px;height:112px;background:#3a6ea5 center/cover no-repeat;border:1px solid #333;overflow:hidden}
@@ -494,7 +524,7 @@ table.det td.th16{width:16px;height:16px;background:center/cover;flex:none;borde
 
 /* ---------- Startmenü ---------- */
 #startmenu{position:fixed;left:0;bottom:30px;z-index:6000;width:380px;max-width:100vw;display:none;flex-direction:column;border-radius:7px 7px 0 0;background:#fff;border:1px solid #1854c2;box-shadow:2px 2px 6px rgba(0,0,0,.5)}
-#startmenu.on{display:flex}
+#startmenu.on{display:flex;animation:xpfade .16s ease-out}
 .smtop{display:flex;align-items:center;gap:8px;height:64px;padding:0 8px;color:#fff;font:bold 14px 'Trebuchet MS',sans-serif;text-shadow:1px 1px 1px rgba(0,0,0,.6);border-radius:6px 6px 0 0;
   background:linear-gradient(#1868ce,#0e60cb 12%,#0e60cb 20%,#1164cf 32%,#1667cf 33%,#1b6cd3 47%,#1e70d9 54%,#2476dc 60%,#297ae0 65%,#3482e3 77%,#3786e5 79%,#428ee9 90%,#4791eb 100%)}
 .smtop .pic{width:46px;height:46px;border:2px solid #d7e4f8;border-radius:4px;font-size:16px;box-shadow:1px 1px 2px rgba(0,0,0,.4);cursor:var(--cur-hand),pointer}

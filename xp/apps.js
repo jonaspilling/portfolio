@@ -532,14 +532,16 @@ function openDisplay(start=1){let stopPrev=null;const tmp={wall:SET.wall,wallPos
 /* Sounds */
 function openSound(start=0){const w=tabDlg('sound','Eigenschaften von Sounds und Audiogeräte','sound',{w:420,h:450,start,btns:['ok'],tabs:[
   ['Lautstärke',`<div class="frow">${IC.sound.replace('<svg','<svg style="width:40px;height:40px"')}<b>Lautsprecher (WebAudio)</b></div><fieldset class="grpbox"><legend>Gerätelautstärke</legend><input type="range" class="xprange" min="0" max="100" data-k="vol" value="${SET.vol}" aria-label="Lautstärke"><div class="frow" style="justify-content:space-between;color:#555"><span>Niedrig</span><span>Hoch</span></div>
-    <label class="chk"><input type="checkbox" data-k="mute" ${SET.sound?'':'checked'}> Ton aus</label><label class="chk"><input type="checkbox" checked disabled> Lautstärkeregelung in der Taskleiste anzeigen</label></fieldset><p style="color:#555">Alle Klänge werden live im Browser erzeugt. Es gibt keine einzige Audiodatei auf dieser Seite.</p>`,
+    <label class="chk"><input type="checkbox" data-k="mute" ${SET.sound?'':'checked'}> Ton aus</label><label class="chk"><input type="checkbox" checked disabled> Lautstärkeregelung in der Taskleiste anzeigen</label></fieldset><p style="color:#555">Alle Klänge werden im Browser erzeugt: Glocken per FM-Synthese, Flächen aus Sägezähnen, Papier und Luft aus Rauschen. Es gibt keine einzige Audiodatei auf dieser Seite.</p>`,
     pg=>pg.addEventListener('input',e=>{const k=e.target.dataset.k;if(k==='vol'){SET.vol=+e.target.value;save();updateTray()}if(k==='mute'){SET.sound=!e.target.checked;save();updateTray();snd('ding')}if(k==='vol')clearTimeout(pg._t),pg._t=setTimeout(()=>snd('ding'),200)})],
-  ['Sounds',`<p>Ein Soundschema ist eine Reihe von Klängen für Ereignisse in diesem Portfolio.</p><div class="frow"><label>Soundschema:</label><select class="xpinput" data-k="scheme" style="flex:1"><option value="1">Portfolio XP</option><option value="0">Keine Sounds</option></select></div>
-    <label>Programmereignisse:</label><div class="wplist xs" style="height:150px">${Object.entries(SOUNDS).map(([k,s])=>`<button data-s="${k}">${IC.sound}${s.n}</button>`).join('')}</div><div class="frow"><span>Klicken zum Markieren, dann</span><button class="xpbtn" data-k="play">▶ Wiedergabe</button></div>`,
-    pg=>{pg.querySelector('[data-k=scheme]').value=SET.sound?'1':'0';let cur='start';pg.querySelector('[data-s=start]').classList.add('on');
-      pg.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){cur=b.dataset.s;pg.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b))}if(e.target.closest('[data-k=play]'))snd(cur)});
-      pg.addEventListener('dblclick',e=>{const b=e.target.closest('[data-s]');if(b)snd(b.dataset.s)});
-      pg.addEventListener('change',e=>{if(e.target.dataset.k==='scheme'){SET.sound=e.target.value==='1';save();updateTray();snd('ding')}})}],
+  ['Sounds',`<p>Ein Soundschema ist eine Reihe von Klängen für Ereignisse in diesem Portfolio.</p><div class="frow"><label>Soundschema:</label><select class="xpinput" data-k="scheme" style="flex:1">${Object.entries(SCHEMES).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>
+    <label>Programmereignisse:</label><div class="wplist sndlist xs" style="height:150px">${Object.entries(SOUNDS).map(([k,s])=>`<button data-s="${k}">${IC.sound}${s.n}</button>`).join('')}</div><div class="frow" style="justify-content:space-between"><span class="sndinfo"></span><button class="xpbtn" data-k="play">▶ Wiedergabe</button></div>`,
+    pg=>{const sel=pg.querySelector('[data-k=scheme]');sel.value=SCHEMES[SET.scheme]?SET.scheme:'std';let cur='start';
+      const mark=()=>{pg.querySelectorAll('[data-s]').forEach(b=>{b.classList.toggle('on',b.dataset.s===cur);b.classList.toggle('off',!sndOn(b.dataset.s))});
+        pg.querySelector('.sndinfo').textContent=sndOn(cur)?'Klang: zugewiesen':SOUNDS[cur].x&&SET.scheme==='std'?'Klang: nur mit Fenstergeräuschen':'Klang: (Kein)'};mark();
+      pg.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){cur=b.dataset.s;mark()}if(e.target.closest('[data-k=play]'))snd(cur,true)});
+      pg.addEventListener('dblclick',e=>{const b=e.target.closest('[data-s]');if(b)snd(b.dataset.s,true)});
+      sel.addEventListener('change',()=>{SET.scheme=sel.value;save();mark();snd('ding')})}],
   ['Audio',`<fieldset class="grpbox"><legend>Soundwiedergabe</legend><p>Standardgerät: <b>Lautsprecher (WebAudio)</b></p><p>Abtastrate: <span class="sr">wird ermittelt</span></p></fieldset><fieldset class="grpbox"><legend>Soundaufnahme</legend><p>Kein Mikrofon nötig. Hier hört niemand zu.</p></fieldset>`,pg=>{const c=audio();pg.querySelector('.sr').textContent=c?c.sampleRate+' Hz':'Ton ist aus'}]]});return w}
 
 /* Datum und Uhrzeit, mit den Bahnfahrten aus Bordbistro */
@@ -836,6 +838,7 @@ const parseHash=()=>decodeURIComponent(location.hash.slice(1)).split('/');
 {const [deep,deepView]=parseHash();
 /* Nach jedem Laden zuerst die Anmeldung; ein Link wie #terrace öffnet sich danach */
 if(deep)pendingDeep=[deep,deepView];
-if(sessionStorage.getItem('xpBooted'))showWelcome();else{try{sessionStorage.setItem('xpBooted','1')}catch(e){}doBoot()}}
+if(sessionStorage.getItem('xpBooted'))showWelcome();else{try{sessionStorage.setItem('xpBooted','1')}catch(e){}doBoot()}
+document.documentElement.classList.remove('pre')}
 /* Von Hand geänderte Adresse (#terrace, #cmd ...) öffnet das Passende */
 addEventListener('hashchange',()=>{const [deep,view]=parseHash();if(!deep)return;if(!booted){pendingDeep=[deep,view];return}openDeep(deep,view)});

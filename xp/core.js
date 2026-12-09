@@ -8,32 +8,80 @@ const OPEN={};
 let booted=false,pendingDeep=null;
 
 /* ---------- Einstellungen (nur lokal im Browser) ---------- */
-const DEF={wall:'bliss',wallPos:'cover',wallColor:'#3a6ea5',sound:true,vol:60,saver:'projekte',saverMin:4,saverText:'Jonas Pilling · Informatik und Design · Werkstudentenstelle gesucht',
+const DEF={wall:'bliss',wallPos:'cover',wallColor:'#3a6ea5',sound:true,scheme:'std',vol:60,saver:'projekte',saverMin:4,saverText:'Jonas Pilling · Informatik und Design · Werkstudentenstelle gesucht',
   iconPos:{},iconNames:{},deleted:[],autoArr:false,order:null,restored:[],emptied:[],views:{},hidden:false,home:'home',favs:[],pic:0,status:true,links:true,tree:false};
 let SET;try{SET={...DEF,...JSON.parse(localStorage.getItem('xpSet')||'{}')}}catch(e){SET={...DEF}}
 const save=()=>{try{localStorage.setItem('xpSet',JSON.stringify(SET))}catch(e){}};
 
-/* ---------- Klänge: mit WebAudio erzeugt, keine Dateien ---------- */
-let AC=null,MG=null;
-function audio(){if(!SET.sound)return null;try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();MG=AC.createGain();MG.connect(AC.destination)}
-  if(AC.state==='suspended')AC.resume();MG.gain.value=SET.vol/100*.7;return AC}catch(e){return null}}
-function osc(t,f,d,o={}){const g=AC.createGain(),n=AC.createOscillator();n.type=o.type||'sine';n.frequency.setValueAtTime(f,t);if(o.to)n.frequency.exponentialRampToValueAtTime(o.to,t+d);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.g||.2,t+(o.a||.01));g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(g).connect(MG);n.start(t);n.stop(t+d+.05)}
-function noise(t,d,o={}){const b=AC.createBuffer(1,Math.ceil(AC.sampleRate*d),AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
-  const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(o.f||1200,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);f.Q.value=o.q||1;
-  const g=AC.createGain();g.gain.setValueAtTime(o.g||.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(MG);s.start(t)}
+/* ---------- Klänge: mit WebAudio erzeugt, keine Dateien ----------
+   Jeder Klang wird beim ersten Mal offline gerendert (Stereo, mit Hall, auf gleiche Lautheit gebracht)
+   und danach nur noch als fertiger Puffer abgespielt: kein Knacken, kaum Rechenzeit. */
+let AC=null,MG=null;const SBUF={},SJOB={},IRC={};
+function audio(){if(!SET.sound)return null;try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C({latencyHint:'interactive'});MG=AC.createGain();MG.connect(AC.destination);setTimeout(prerender,400)}
+  if(AC.state==='suspended')AC.resume();MG.gain.setTargetAtTime(Math.pow(SET.vol/100,1.7),AC.currentTime,.015);return AC}catch(e){return null}}
+const N=m=>440*Math.pow(2,(m-69)/12);
+/* Hall: Rauschen, das abklingt und dabei dunkler wird */
+function hallIR(c){const sr=c.sampleRate;if(IRC[sr])return IRC[sr];const n=Math.ceil(sr*2.2),b=c.createBuffer(2,n,sr);
+  for(let ch=0;ch<2;ch++){const a=b.getChannelData(ch);let lp=0;for(let i=0;i<n;i++){const t=i/sr;lp+=(Math.random()*2-1-lp)*(.55-.4*Math.min(1,t/1.8));a[i]=lp*Math.exp(-t*3.4)*(t<.01?t/.01:1)}}return IRC[sr]=b}
+function route(X,node,pan=0,rv=.25){let n=node;if(pan&&X.c.createStereoPanner){const p=X.c.createStereoPanner();p.pan.value=pan;n.connect(p);n=p}
+  n.connect(X.dry);if(rv){const s=X.c.createGain();s.gain.value=rv;n.connect(s).connect(X.wet)}}
+function env(g,t,a,pk,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.setTargetAtTime(0,t+a,Math.max(.002,(d-a)/4.5))}
+/* Glocke (FM): klarer Anschlag, weicher Ausklang */
+function bell(X,t,f,d,{g=.2,r=3.5,i=1.6,pan=0,rv=.3,a=.004}={}){const c=X.c,car=c.createOscillator(),mod=c.createOscillator(),mg=c.createGain(),vg=c.createGain();
+  car.frequency.value=f;mod.frequency.value=f*r;mg.gain.setValueAtTime(f*i,t);mg.gain.setTargetAtTime(f*i*.06,t,d*.16);mod.connect(mg).connect(car.frequency);
+  env(vg,t,a,g,d);car.connect(vg);route(X,vg,pan,rv);car.start(t);mod.start(t);car.stop(t+d+.1);mod.stop(t+d+.1)}
+/* Einfacher Ton, auf Wunsch verstimmt und gefiltert */
+function tone(X,t,f,d,{type='sine',g=.15,a=.01,to,det=0,cut,cutTo,q=.7,pan=0,rv=.2}={}){const c=X.c,vg=c.createGain();let dst=vg;
+  if(cut){const lp=c.createBiquadFilter();lp.type='lowpass';lp.Q.value=q;lp.frequency.setValueAtTime(cut,t);if(cutTo)lp.frequency.exponentialRampToValueAtTime(cutTo,t+d);lp.connect(vg);dst=lp}
+  (det?[-det,det]:[0]).forEach(dt=>{const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);o.detune.value=dt;o.connect(dst);o.start(t);o.stop(t+d+.1)});
+  env(vg,t,a,det?g*.7:g,d);route(X,vg,pan,rv)}
+/* Fläche: verstimmte Sägezähne hinter einem Tiefpass, langsam ein- und ausgeblendet */
+function pad(X,t,fs,d,{g=.05,a=.5,rel=.8,cut=1400,pan=.5,rv=.5}={}){const c=X.c;fs.forEach((f,k)=>{const vg=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.Q.value=.4;lp.frequency.setValueAtTime(cut*.45,t);lp.frequency.linearRampToValueAtTime(cut,t+a);
+  [-7,7].forEach(dt=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt+(k%2?3:-3);o.connect(lp);o.start(t);o.stop(t+d+rel+.1)});
+  vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(g,t+a);vg.gain.setValueAtTime(g,t+d);vg.gain.linearRampToValueAtTime(0,t+d+rel);lp.connect(vg);route(X,vg,(k%2?1:-1)*pan*((k+1)/fs.length),rv)})}
+/* Rauschen: Klicks, Papier, Luftzug */
+function hiss(X,t,d,{type='bandpass',f=1200,to,q=1,g=.3,a=.002,pan=0,panTo,rv=.1}={}){const c=X.c,n=Math.ceil(c.sampleRate*(d+.05)),b=c.createBuffer(1,n,c.sampleRate),ar=b.getChannelData(0);for(let i=0;i<n;i++)ar[i]=Math.random()*2-1;
+  const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f,t);if(to)fl.frequency.exponentialRampToValueAtTime(to,t+d);
+  const vg=c.createGain();env(vg,t,a,g,d);s.connect(fl).connect(vg);let nd=vg;
+  if(c.createStereoPanner&&(pan||panTo!=null)){const p=c.createStereoPanner();p.pan.setValueAtTime(pan,t);if(panTo!=null)p.pan.linearRampToValueAtTime(panTo,t+d);vg.connect(p);nd=p}
+  route(X,nd,0,rv);s.start(t);s.stop(t+d+.05)}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+/* d: Länge mit Ausklang, lv: Spitzenpegel nach dem Rendern, x: nur im Schema mit Fenstergeräuschen */
 const SOUNDS={
-  start:{n:'Portfolio XP starten',f(t){[[311.1,0],[466.2,.18],[622.3,.36],[784,.62],[932.3,.9]].forEach(([f,d])=>{osc(t+d,f,2.6-d,{type:'triangle',g:.11,a:.05});osc(t+d,f*2,1.2,{g:.025,a:.05})});osc(t+.9,233.1,2.4,{g:.07,a:.3})}},
-  logoff:{n:'Abmelden',f(t){[[784,0],[622.3,.2],[466.2,.4],[311.1,.6]].forEach(([f,d])=>osc(t+d,f,1.3,{type:'triangle',g:.1,a:.03}))}},
-  ding:{n:'Hinweis',f(t){osc(t,1318.5,.7,{type:'triangle',g:.15});osc(t,659.3,.5,{g:.05})}},
-  warn:{n:'Warnung',f(t){osc(t,880,.35,{type:'triangle',g:.13});osc(t+.12,659.3,.5,{type:'triangle',g:.11})}},
-  error:{n:'Kritischer Fehler',f(t){osc(t,392,.45,{type:'square',g:.04});osc(t,311.1,.45,{type:'triangle',g:.12});osc(t+.15,261.6,.5,{type:'triangle',g:.1})}},
-  notify:{n:'Sprechblase',f(t){osc(t,880,.25,{type:'triangle',g:.11});osc(t+.13,1174.7,.45,{type:'triangle',g:.11})}},
-  nav:{n:'Navigation starten',f(t){osc(t,2100,.025,{type:'square',g:.035,a:.002});osc(t+.035,1500,.02,{type:'square',g:.025,a:.002})}},
-  empty:{n:'Papierkorb leeren',f(t){for(let i=0;i<7;i++)noise(t+i*.065+Math.random()*.03,.12,{f:700+Math.random()*2600,q:2,g:.35})}},
-  mail:{n:'Nachricht gesendet',f(t){noise(t,.55,{f:300,to:4200,q:.8,g:.22})}}
+  start:{n:'Portfolio XP starten',d:4.4,lv:.8,f(X,t){pad(X,t,[N(51),N(58),N(62),N(65),N(70)],2.4,{g:.035,a:.9,rel:1.4,cut:1800});tone(X,t,N(39),3.2,{g:.12,a:.6,rv:.2});
+    [[70,0,-.5],[75,.17,-.25],[79,.34,0],[77,.56,.2],[82,.8,.4],[86,1.1,.55]].forEach(([m,dt,p],k)=>bell(X,t+.15+dt,N(m),2.4-k*.15,{g:.11,i:1.2,pan:p,rv:.45}));
+    bell(X,t+1.25,N(98),1.8,{g:.025,r:2,i:.6,pan:.6,rv:.7})}},
+  logoff:{n:'Abmelden',d:2.4,lv:.7,f(X,t){[[86,0,.4],[82,.18,.15],[77,.36,-.1],[70,.56,-.35]].forEach(([m,dt,p])=>bell(X,t+dt,N(m),1.4,{g:.11,i:1.1,pan:p,rv:.45}));
+    pad(X,t+.1,[N(46),N(53),N(58),N(62)],.8,{g:.03,a:.3,rel:1,cut:1200})}},
+  shutdown:{n:'Herunterfahren',d:3.8,lv:.75,f(X,t){[[79,0,.45],[75,.28,.2],[70,.56,-.05],[67,.86,-.3],[63,1.2,-.5]].forEach(([m,dt,p],k)=>bell(X,t+dt,N(m),1.9,{g:.1+k*.01,i:1,pan:p,rv:.5}));
+    pad(X,t,[N(51),N(55),N(58),N(63)],1.4,{g:.035,a:.4,rel:1.6,cut:1300});tone(X,t+.3,N(39),2.6,{g:.1,a:.5,rv:.2})}},
+  ding:{n:'Hinweis',d:1.3,lv:.6,f(X,t){bell(X,t,N(88),1.1,{g:.2,r:2.01,i:.9,rv:.35});bell(X,t,N(76),.9,{g:.08,r:3,i:.5,rv:.35})}},
+  warn:{n:'Warnung',d:1.3,lv:.62,f(X,t){bell(X,t,N(81),.7,{g:.17,r:2,i:1,rv:.3});bell(X,t+.13,N(76),.95,{g:.17,r:2,i:1,rv:.3})}},
+  error:{n:'Kritischer Fehler',d:1.3,lv:.65,f(X,t){tone(X,t,N(55),.6,{type:'triangle',g:.18,cut:1800,cutTo:400,rv:.25});tone(X,t,N(61),.6,{type:'triangle',g:.12,cut:1800,cutTo:400,rv:.25});
+    bell(X,t+.12,N(50),.9,{g:.16,r:1.4,i:2,rv:.3});hiss(X,t,.08,{type:'lowpass',f:500,g:.25,rv:0})}},
+  notify:{n:'Sprechblase',d:1,lv:.5,f(X,t){tone(X,t,N(76),.35,{type:'triangle',g:.14,cut:3000,cutTo:900,pan:.3,rv:.35});tone(X,t+.11,N(83),.55,{type:'triangle',g:.14,cut:3500,cutTo:1000,pan:.4,rv:.35})}},
+  nav:{n:'Navigation starten',d:.12,lv:.32,f(X,t){hiss(X,t,.014,{type:'highpass',f:2200,g:.6,rv:0});tone(X,t,1900,.02,{g:.25,a:.001,rv:0});hiss(X,t+.045,.012,{type:'highpass',f:2800,g:.35,rv:0})}},
+  trash:{n:'In den Papierkorb',d:.7,lv:.45,f(X,t){hiss(X,t,.32,{f:900,to:2400,q:.7,g:.25,a:.12,pan:-.2,panTo:.3,rv:.1});for(let k=0;k<4;k++)hiss(X,t+.22+k*.05+rnd(0,.02),.05,{f:rnd(1500,3500),q:3,g:.35,rv:.08})}},
+  empty:{n:'Papierkorb leeren',d:1.1,lv:.55,f(X,t){for(let k=0;k<12;k++)hiss(X,t+k*.05+rnd(0,.03),rnd(.04,.1),{f:rnd(700,4000),q:rnd(2,4),g:rnd(.2,.45),pan:rnd(-.4,.4),rv:.08});tone(X,t+.66,90,.2,{g:.25,to:55,rv:.05})}},
+  mail:{n:'Nachricht gesendet',d:1,lv:.5,f(X,t){hiss(X,t,.6,{f:350,to:5000,q:1.2,g:.4,a:.28,pan:-.7,panTo:.7,rv:.25})}},
+  min:{n:'Minimieren',x:1,d:.35,lv:.28,f(X,t){hiss(X,t,.2,{f:2400,to:700,q:1,g:.3,a:.06,rv:.05})}},
+  max:{n:'Maximieren',x:1,d:.35,lv:.28,f(X,t){hiss(X,t,.2,{f:700,to:2400,q:1,g:.3,a:.06,rv:.05})}},
+  restore:{n:'Wiederherstellen',x:1,d:.3,lv:.25,f(X,t){hiss(X,t,.16,{f:1100,to:1900,q:1.4,g:.3,a:.05,rv:.05})}},
+  menu:{n:'Menü öffnen',x:1,d:.1,lv:.2,f(X,t){tone(X,t,1250,.035,{type:'triangle',g:.2,a:.002,rv:0})}}
 };
-function snd(k){const c=audio();if(!c||!SOUNDS[k])return;try{SOUNDS[k].f(c.currentTime+.02)}catch(e){}}
+const SCHEMES={std:'Portfolio XP',ext:'Portfolio XP mit Fenstergeräuschen',aus:'Keine Sounds'};
+const sndOn=k=>!!SOUNDS[k]&&SET.scheme!=='aus'&&(!SOUNDS[k].x||SET.scheme==='ext');
+function renderSnd(k){if(SBUF[k])return Promise.resolve(SBUF[k]);if(SJOB[k])return SJOB[k];const S=SOUNDS[k],O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O||!AC)return Promise.reject(new Error('kein Audio'));
+  const sr=AC.sampleRate,c=new O(2,Math.ceil(sr*S.d),sr),dry=c.createGain(),wet=c.createGain(),cv=c.createConvolver();cv.buffer=hallIR(c);wet.gain.value=.5;dry.connect(c.destination);wet.connect(cv).connect(c.destination);
+  S.f({c,dry,wet},.01);
+  return SJOB[k]=new Promise((res,rej)=>{c.oncomplete=e=>res(e.renderedBuffer);const r=c.startRendering();if(r&&r.then)r.then(res,rej)}).then(b=>{let pk=0;
+    for(let ch=0;ch<b.numberOfChannels;ch++){const a=b.getChannelData(ch);for(let i=0;i<a.length;i++){const v=Math.abs(a[i]);if(v>pk)pk=v}}
+    const m=pk>0?S.lv/pk:1,fade=Math.floor(sr*.03);for(let ch=0;ch<b.numberOfChannels;ch++){const a=b.getChannelData(ch),L=a.length;for(let i=0;i<L;i++)a[i]*=m*(i>L-fade?(L-i)/fade:1)}
+    return SBUF[k]=b},e=>{delete SJOB[k];throw e})}
+function prerender(){const ks=Object.keys(SOUNDS).filter(k=>!SBUF[k]);let i=0;const next=()=>{if(i<ks.length)renderSnd(ks[i++]).catch(()=>{}).then(()=>setTimeout(next,40))};next()}
+/* force: Vorhören in den Sound-Eigenschaften, auch wenn das Schema den Klang nicht nutzt */
+function snd(k,force){if(!SOUNDS[k]||(!force&&!sndOn(k)))return;const c=audio();if(!c)return;
+  const play=b=>{const s=c.createBufferSource();s.buffer=b;s.connect(MG);s.start(c.currentTime+.005)};SBUF[k]?play(SBUF[k]):renderSnd(k).then(play,()=>{})}
 
 /* ---------- Gelbe Tooltips statt der Browser-Tooltips ---------- */
 const tipEl=document.createElement('div');tipEl.id='tip';document.body.append(tipEl);
@@ -53,7 +101,7 @@ let MENUS=[];
 function closeMenus(lv=0){while(MENUS.length>lv){const m=MENUS.pop();m.remove();m._close?.()}}
 /* Einträge: {t,f,ic,ck,radio,kbd,def,dis,sub} oder 0 für eine Trennlinie */
 function menu(x,y,items,o={}){
-  const lv=o.lv||0;closeMenus(lv);
+  const lv=o.lv||0;closeMenus(lv);if(!lv)snd('menu');
   const el=document.createElement('div');el.className='pop xs'+(o.cls?' '+o.cls:'');el.setAttribute('role','menu');el._close=o.onClose;
   const withIc=(o.cls||'').includes('sm');let subT=0;
   items.forEach(it=>{
@@ -140,11 +188,11 @@ function sysMenu(w,x,y,fromTask){const max=w.el.classList.contains('max'),min=!v
 function setTitle(w,s){w.title=s;w.el.querySelector('.ttl').textContent=s;if(w.t){w.t.querySelector('span').textContent=s;w.t.dataset.tip=s}}
 function setIcon(w,ic){w.icon=ic;w.el.querySelector('.ticon').innerHTML=icon(ic);if(w.t)w.t.firstElementChild.outerHTML=icon(ic)}
 function focus(w){Object.values(W).forEach(x=>{const on=x===w;x.el.classList.toggle('inactive',!on);x.t?.classList.toggle('on',on)});if(w.el.style.zIndex!=Z)w.el.style.zIndex=++Z;closeStart()}
-function minimize(w){w.t?.classList.remove('on');w.el.classList.add('inactive');
+function minimize(w){snd('min');w.t?.classList.remove('on');w.el.classList.add('inactive');
   if(still)w.el.classList.add('min');else{w.el.classList.add('minanim');setTimeout(()=>{w.el.classList.remove('minanim');if(W[w.id])w.el.classList.add('min')},180)}
   const r=topWin();if(r)focus(r)}
-function restore(w){w.el.classList.remove('min','minanim');focus(w)}
-function toggleMax(w){w.el.classList.toggle('max');w.el.querySelector('.b-max').setAttribute('aria-label',w.el.classList.contains('max')?'Verkleinern':'Maximieren')}
+function restore(w){if(w.el.matches('.min,.minanim'))snd('restore');w.el.classList.remove('min','minanim');focus(w)}
+function toggleMax(w){snd(w.el.classList.toggle('max')?'max':'restore');w.el.querySelector('.b-max').setAttribute('aria-label',w.el.classList.contains('max')?'Verkleinern':'Maximieren')}
 function closeWin(w,force){if(!W[w.id])return;if(!force&&w.beforeClose&&w.beforeClose()===false)return;w.onClose?.();w.el.remove();w.t?.remove();delete W[w.id];const r=topWin();if(r)focus(r)}
 function arrange(mode){const ws=Object.values(W).filter(w=>!w.dialog&&visible(w));const dw=deskEl.clientWidth,dh=deskEl.clientHeight;
   ws.forEach((w,i)=>{w.el.classList.remove('max');const s=w.el.style;
@@ -161,7 +209,7 @@ function msgbox(title,text,ic='info',btns=[['OK']]){
   w.body.querySelectorAll('.xpbtn').forEach(b=>b.onclick=()=>{closeWin(w);btns[+b.dataset.i][1]?.()});
   w.body.querySelector('.xpbtn').focus();
   const r=w.el.getBoundingClientRect();w.el.style.left=(deskEl.clientWidth-r.width)/2+'px';w.el.style.top=(deskEl.clientHeight-r.height)/2.4+'px';
-  snd(ic==='error'?'error':ic==='warn'||ic==='question'?'warn':'ding');
+  if(ic!=='question')snd(ic==='error'?'error':ic==='warn'?'warn':'ding');
   return w;
 }
 
@@ -217,7 +265,7 @@ function renameIcon(b){const d=dOf(b.dataset.k),l=b.querySelector('.lbl'),inp=do
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true));inp.addEventListener('pointerdown',e=>e.stopPropagation())}
 function deleteIcon(b){const d=dOf(b.dataset.k);
   if(d.k==='arbeitsplatz'||d.k==='bin'){msgbox('Fehler beim Löschen',`„${esc(iconName(d))}“ ist ein Systemsymbol und kann nicht gelöscht werden.`,'error');return}
-  msgbox('Löschen bestätigen',`Möchten Sie „${esc(iconName(d))}“ wirklich in den Papierkorb verschieben?`,'question',[['Ja',()=>{SET.deleted.push(d.k);save();renderIcons();refreshBin()}],['Nein']])}
+  msgbox('Löschen bestätigen',`Möchten Sie „${esc(iconName(d))}“ wirklich in den Papierkorb verschieben?`,'question',[['Ja',()=>{snd('trash');SET.deleted.push(d.k);save();renderIcons();refreshBin()}],['Nein']])}
 function iconMenu(b,x,y){const k=b.dataset.k,d=dOf(k);
   const items=[{t:'Öffnen',f:()=>openIcon(k),def:1}];
   if(k==='bin')items.push({t:'Papierkorb leeren',f:()=>emptyBin(),dis:!binItems().length});
@@ -291,7 +339,7 @@ const ALLP=()=>[{t:'Internet Explorer',ic:'globe',f:()=>openBrowser(SET.home)},{
     {t:'Systemprogramme',ic:'folder',sub:[{t:'Systeminformationen',ic:'computer',f:()=>OPEN.sysinfo()},{t:'Systemwiederherstellung',ic:'restore',f:()=>OPEN.sysinfo(5)},{t:'Task-Manager',ic:'taskmgr',f:()=>OPEN.taskmgr()}]}]},
   {t:'Autostart',ic:'folder',sub:[{t:'Willkommen',ic:'info',f:welcomeBalloon}]},0,{t:'Hilfe und Support',ic:'help',f:()=>OPEN.help()}];
 function closeStart(){if(!sm.classList.contains('on'))return;sm.classList.remove('on');sb.classList.remove('on');sb.setAttribute('aria-expanded','false');closeMenus()}
-function openStart(){closeMenus();sm.classList.add('on');sb.classList.add('on');sb.setAttribute('aria-expanded','true');sm.querySelector('.smi').focus({preventScroll:true})}
+function openStart(){closeMenus();snd('menu');sm.classList.add('on');sb.classList.add('on');sb.setAttribute('aria-expanded','true');sm.querySelector('.smi').focus({preventScroll:true})}
 sb.addEventListener('click',()=>sm.classList.contains('on')?closeStart():openStart());
 const allpBtn=$('allpBtn');
 const showAP=()=>{if(MENUS.length&&allpBtn.classList.contains('hover'))return;const r=allpBtn.getBoundingClientRect();allpBtn.classList.add('hover');
@@ -354,9 +402,9 @@ function shutDialog(isLogoff){document.body.classList.add('gray');
    `<button data-s="standby"><i class="ig">${IC.moon}</i>Standby</button><button data-s="off"><i class="ir">${IC.power}</i>Ausschalten</button><button data-s="restart"><i class="ie">${IC.restart}</i>Neu starten</button>`}</div><div class="sb"><button class="xpbtn" data-s="cancel">Abbrechen</button></div></div>`;
   shut.classList.add('on');shut.querySelector('[data-s]').focus();
   shut.onclick=e=>{const s=e.target.closest('[data-s]')?.dataset.s;if(!s)return;shut.classList.remove('on');document.body.classList.remove('gray');
-    if(s==='logoff'){snd('logoff');logoff()}else if(s==='off')powerOff();else if(s==='restart'){snd('logoff');logoff();wel.classList.add('hide');doBoot()}
+    if(s==='logoff'){snd('logoff');logoff()}else if(s==='off')powerOff();else if(s==='restart'){snd('shutdown');logoff();wel.classList.add('hide');doBoot()}
     else if(s==='standby'){black.innerHTML='';black.classList.add('on');black.onclick=()=>black.classList.remove('on')}}}
-function powerOff(){snd('logoff');Object.values(W).forEach(w=>closeWin(w,true));opened=0;booted=false;wel.classList.remove('hide','gone');wel.classList.add('hi');wel.querySelector('.hello').textContent='Wird heruntergefahren...';
+function powerOff(){snd('shutdown');Object.values(W).forEach(w=>closeWin(w,true));opened=0;booted=false;wel.classList.remove('hide','gone');wel.classList.add('hi');wel.querySelector('.hello').textContent='Wird heruntergefahren...';
   setTimeout(()=>{black.innerHTML='Zum Einschalten klicken';black.classList.add('on');black.onclick=()=>doBoot()},1600)}
 
 /* ---------- Bildschirmschoner ---------- */
