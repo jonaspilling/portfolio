@@ -3,6 +3,25 @@ const MAIL='jonas.pilling04@gmail.com',IG='https://www.instagram.com/jonas.267/'
 /* Kontaktformular: FormSubmit (statische Seite, kein eigener Server). Nach der ersten Bestätigung kann hier der zufällige Code statt der Adresse stehen. */
 const MAIL_ENDPOINT='https://formsubmit.co/ajax/'+MAIL;
 
+/* Plakate nach Serien. Jede Serie ist eine Unterseite des Projekts Plakate (#plakate/1, /2, ...).
+   posters: [Datei in images/poster, Name in Eigene Bilder, Beschriftung, optional Video] */
+const SERIES=[
+{id:'haunstetten',n:'TSV Haunstetten',k:'Badminton, zwei Spieltage',
+ s:'Zwei Plakate für die Badminton-Abteilung des TSV Haunstetten: das Derby gegen den TV Augsburg und der Spieltag, an dem es um die Meisterschaft geht.',
+ f:[['Plakate','2'],['Verein','TSV Haunstetten, Badminton']],
+ posters:[['derby','Plakat Derby TSV Haunstetten.jpg','Plakat: Derby, TSV Haunstetten gegen TV Augsburg, Badminton'],
+  ['meisterschaft','Plakat Meisterschaft TSV Haunstetten.jpg','Plakat: Spiel um die Meisterschaft, TSV Haunstetten, Badminton, 11.04.26']]},
+{id:'eintracht',n:'Eintracht Frankfurt',k:'Heimspiel in 3D, Frankfurt in Schwarzweiß',
+ s:'Zwei Plakate rund um Eintracht Frankfurt. Das Heimspiel-Plakat gegen den FC Augsburg zeigt Frankfurt als 3D-Szene mit dem Waldstadion vorne, und es bewegt sich: Es gibt es auch als Animation von 10 Sekunden. „Schöne Stadt am Main“ bringt Skyline, Adler und Waldstadion auf reines Schwarzweiß, gemacht für den Druck.',
+ f:[['Plakate','2'],['Animation','10 Sekunden']],
+ posters:[['heimspiel','Plakat Heimspiel SGE FCA.jpg','Plakat: Heimspiel Eintracht Frankfurt gegen FC Augsburg im Waldstadion, 3D-Szene, als Animation','heimspiel.mp4'],
+  ['frankfurt','Plakat Frankfurt Schöne Stadt am Main.jpg','Plakat: Frankfurt, schöne Stadt am Main. Skyline, Adler und Waldstadion in Schwarzweiß']]},
+{id:'typo',n:'Typo-Projekt',k:'Geschwärzte Einsatzberichte',
+ s:'Drei Typografie-Plakate über zensierte Einsatzberichte aus dem Irakkrieg. Wo der Bericht von zivilen Opfern spricht, ist er geschwärzt. Darüber hängt die offizielle Stellungnahme.',
+ f:[['Plakate','3'],['Orte','Bagdad, Fallujah'],['Zeitraum','2006 bis 2007']],
+ posters:[['typo-1','Typo-Plakat 1 Route Irish.jpg','Typografie-Plakat 1 von 3: Einsatzbericht Route Irish, Bagdad 2006'],['typo-2','Typo-Plakat 2 Fallujah.jpg','Typografie-Plakat 2 von 3: Einsatzbericht Fallujah 2007'],['typo-3','Typo-Plakat 3 Bagdad.jpg','Typografie-Plakat 3 von 3: Einsatzbericht Bagdad 2007']]}
+];
+
 const PR=[
 {id:'bordbistro',n:'Bordbistro',a:'Datenvisualisierung',ic:'map',k:'Uni-Projekt, Information Design',
  s:'Mein Bahnjahr 2026 als Halbton-Karte: 16 Fernzugfahrten aus meiner DB-Reisehistorie, nachgezeichnet auf dem echten Gleisnetz. Klick auf einen großen Bahnhof, dann bist du mitten in der Stadt.',
@@ -21,7 +40,7 @@ const PR=[
  v:[['Karte','demos/terrace/index.html'],['Stadion','demos/terrace/items/veltins-arena.html']],
  f:[['Stadien','12'],['Versionen','2']],m:[['Rolle','Konzept, Gestaltung, Code'],['Technik','Next.js, React, Leaflet']]},
 {id:'plakate',n:'Plakate',a:'Grafikdesign',ic:'poster',k:'Plakate und Typografie',
- s:'Sechs Plakate: zwei für die Badminton-Abteilung des TSV Haunstetten, ein Spieltagsplakat zu Eintracht Frankfurt gegen den FC Augsburg, das sich als 3D-Szene auch bewegt, und drei Typografie-Plakate über zensierte Einsatzberichte.',v:[],f:[['Plakate','6'],['Animation','1']],m:[['Werkzeuge','Illustrator, Photoshop, InDesign, Blender']]}
+ s:'Sieben Plakate in drei Serien: zwei für die Badminton-Abteilung des TSV Haunstetten, zwei rund um Eintracht Frankfurt, eins davon animiert, und drei Typografie-Plakate über zensierte Einsatzberichte.',v:[],sub:SERIES,f:[['Plakate','7'],['Serien','3'],['Animation','1']],m:[['Werkzeuge','Illustrator, Photoshop, InDesign, Blender']]}
 ];
 const tech=p=>(p.m.find(x=>x[0]==='Technik'||x[0]==='Werkzeuge')||['',''])[1];
 const role=p=>(p.m.find(x=>x[0]==='Rolle')||['','–'])[1];
@@ -56,12 +75,8 @@ const TRIPS=[['2026-02-14','Frankfurt → Köln',221],['2026-02-15','Köln → F
 const STADIUMS=[['waldstadion','Waldstadion Frankfurt','jpeg'],['veltins-arena','Veltins-Arena Gelsenkirchen','jpeg'],['allianz-arena','Allianz Arena München','jpeg'],['olympiastadion-berlin','Olympiastadion Berlin','jpeg'],
  ['mewa-arena-mainz','MEWA Arena Mainz','jpg'],['wwk-arena','WWK-Arena Augsburg','jpeg'],['tivoli','Tivoli Stadion Innsbruck','jpeg'],['stadion-boellenfalltor','Stadion am Böllenfalltor','jpg'],
  ['alfred-kunze-sportpark','Alfred-Kunze-Sportpark','jpg'],['andreas-wimmer-arena','Andreas Wimmer Arena','jpg'],['hans-ludwig-stadion','Hans-Ludwig-Stadion','jpeg'],['sportpark-höhenberg','Sportpark Höhenberg','jpg']];
-/* [Datei in images/poster, Name, Beschriftung, optional Video] */
-const POSTERS=[['derby','Plakat Derby TSV Haunstetten.jpg','Plakat: Derby, TSV Haunstetten gegen TV Augsburg, Badminton'],['meisterschaft','Plakat Meisterschaft TSV Haunstetten.jpg','Plakat: Spiel um die Meisterschaft, TSV Haunstetten, Badminton, 11.04.26'],
- ['heimspiel','Plakat Heimspiel SGE FCA.jpg','Plakat: Heimspiel Eintracht Frankfurt gegen FC Augsburg im Waldstadion, 3D-Szene, als Animation','heimspiel.mp4'],
- ['typo-1','Typo-Plakat 1 Route Irish.jpg','Typografie-Plakat 1 von 3: Einsatzbericht Route Irish, Bagdad 2006'],['typo-2','Typo-Plakat 2 Fallujah.jpg','Typografie-Plakat 2 von 3: Einsatzbericht Fallujah 2007'],['typo-3','Typo-Plakat 3 Bagdad.jpg','Typografie-Plakat 3 von 3: Einsatzbericht Bagdad 2007']];
 const PICS=[
- ...POSTERS.map(([id,n,c,vid])=>({n,src:'images/poster/'+id+'.jpg',g:'Plakate',c,p:'plakate',...(vid?{vid:'images/poster/'+vid}:{})})),
+ ...SERIES.flatMap((sr,k)=>sr.posters.map(([id,n,c,vid])=>({n,src:'images/poster/'+id+'.jpg',g:'Plakate',c,p:'plakate',sr:k,...(vid?{vid:'images/poster/'+vid}:{})}))),
  {n:'Shirt-Drop.jpg',src:'xp/img/shirt-drop.jpg',g:'Klebekunst',c:'Klebekunst: Shirt-Drop mit Rückenprint',p:'klebekunst'},
  {n:'Sticker Rebelling Kids.jpg',src:'xp/img/sticker-rebelling-kids.jpg',g:'Klebekunst',c:'Klebekunst: Sticker „Rebelling Kids“, Drop 1',p:'klebekunst'},
  {n:'Sticker Waldstadion.png',src:'demos/klebekunst/images/sticker1.png',g:'Klebekunst',c:'Klebekunst: Sticker „Waldstadion“',p:'klebekunst',v:1},

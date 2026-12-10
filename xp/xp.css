@@ -288,6 +288,12 @@ select.xpinput:focus-visible{outline:0;box-shadow:inset 0 0 0 1px #fff,inset 0 0
 .pstage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;padding:20px 30px 30px;max-width:1100px}
 .posters{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.poster{margin:0}.poster button{all:unset;display:block;cursor:pointer;aspect-ratio:1/1.414;border:1px solid #999;box-shadow:3px 3px 0 #ccc;overflow:hidden;background:#fff}.poster img,.poster video{display:block;width:100%;height:100%;object-fit:cover}.poster.vid button{aspect-ratio:9/16;background:#111}.poster figcaption{font-size:11px;color:#444;margin-top:6px}
+/* Plakat-Serien: Übersicht mit Abschnitten, Unterseite mit Brotkrumen und Vor/Zurück */
+.pser .doc{padding:8px 30px 0;max-width:1040px}.pser h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}.pser+.pser .doc{padding-top:0}
+.pser h2 button,.crumb button,.pser-nav button{all:unset;cursor:var(--cur-hand),pointer}.pser h2 button{color:#1b3f94}.crumb button,.pser-nav button{color:#215dc6}
+.pser h2 button:hover,.crumb button:hover,.pser-nav button:hover{text-decoration:underline;color:#428eff}.pser h2 button:focus-visible,.crumb button:focus-visible,.pser-nav button:focus-visible{outline:1px dotted #000}
+.pser h2 small{font:normal 11px Verdana,Tahoma,sans-serif;color:#666}.crumb{margin:0 0 6px;font-size:11px;color:#666}
+.pser-nav{display:flex;justify-content:space-between;gap:16px;padding-top:0;max-width:1040px}
 .err{padding:30px 40px;font:12px/1.5 Verdana,Tahoma,sans-serif;max-width:660px}
 .err h1{font:normal 18px Verdana,sans-serif;display:flex;align-items:center;gap:10px;margin:0 0 12px}
 .err h1 svg{width:32px;height:32px;flex:none}

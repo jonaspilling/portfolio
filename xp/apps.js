@@ -103,14 +103,16 @@ function step(d){const j=B.i+d;if(j<0||j>=B.hist.length)return;B.i=j;B.view=0;re
 function go(){let s=B.url.value.trim();if(/^(https?:)?\/\/(?!(www\.)?jonas-pilling\.de)/i.test(s)||/^(www\.)?(?!jonas-pilling)[a-z0-9-]+\.[a-z]{2,}/i.test(s)&&!/jonas-pilling/i.test(s)){
     msgbox('Explorer',`Diese Seite bleibt im Portfolio. Externe Adressen öffne ich in einem echten Tab.`,'info',[['Im neuen Tab öffnen',()=>window.open(/^https?:/i.test(s)?s:'https://'+s,'_blank','noopener')],['Abbrechen']]);return}
   s=s.toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/^jonas-pilling\.de\/?/,'').replace(/\/+$/,'').replace(/\.html?$/,'');
+  const [s1,s2]=s.split('/');if(s2!=null&&PR.some(x=>x.id===s1&&x.sub)){nav(s1,subIdx(s1,s2));return}
   nav(s===''||s==='index'?'home':s)}
 function nav(page,view=0){B.hist=B.hist.slice(0,B.i+1);if(B.hist[B.i]!==page){B.hist.push(page);B.i++}B.view=view;snd('nav');render()}
 function loaded(){if(!B)return;B.pr.style.width='100%';B.w.el.classList.remove('loading');setTimeout(()=>{if(B)B.pr.style.width='0'},350);B.done='Fertig';B.st.textContent='Fertig'}
 function render(load=true){
   const page=B.hist[B.i],p=PR.find(x=>x.id===page),pg=PAGES[page];
-  B.url.value=HOST+(page==='home'?'':page);
-  if(booted)history.replaceState(null,'','#'+(p||pg?page+(p&&typeof B.view==='number'&&B.view?'/'+B.view:''):'browser'));
-  setTitle(B.w,(p?p.n+' – '+p.a:pg?pg[0]:'Die Seite kann nicht angezeigt werden')+' – Explorer');
+  const sub=p?.sub?.[subView(p)-1];
+  B.url.value=HOST+(page==='home'?'':page)+(sub?'/'+sub.id:'');
+  if(booted)history.replaceState(null,'','#'+(p||pg?page+(sub?'/'+sub.id:p&&typeof B.view==='number'&&B.view?'/'+B.view:''):'browser'));
+  setTitle(B.w,(p?(sub?sub.n+' – '+p.n:p.n+' – '+p.a):pg?pg[0]:'Die Seite kann nicht angezeigt werden')+' – Explorer');
   const q=s=>B.w.body.querySelector(s);q('[data-a=back]').disabled=B.i<=0;q('[data-a=fwd]').disabled=B.i>=B.hist.length-1;q('[data-a=pane]').disabled=!p;
   B.pg.innerHTML=p?projectPage(p):pg?pg[1]():errorPage(page);
   const full=p||pg?.[2];B.pg.style.height=full?'100%':'';B.bv.style.overflow=full?'hidden':'auto';B.bv.scrollTop=0;B.pg.style.zoom=B.zoom;
@@ -141,15 +143,26 @@ return `<div class="hp"><div class="hp-wrap">
 <nav class="hp-nav"><a data-p="home">Startseite</a><a data-p="ueber">Über mich</a><a data-p="lebenslauf">Lebenslauf</a><a data-p="kontakt">Kontakt</a><a data-open="projekte">Projekt-Ordner</a></nav>
 <div class="hp-grid"><main><h2>Meine Projekte</h2><div class="cards">${PR.map(p=>{const t=thumbUrl(p);return `<button class="card" data-p="${p.id}"><span class="th" ${t?`style="background-image:url('${t}')"`:''}>${t?'':IC[p.ic]}</span><span><b>${esc(p.n)}</b><small>${esc(p.a)}</small><p>${esc(p.s.split('. ')[0])}.</p></span></button>`}).join('')}</div></main>
 <aside><div class="box"><h3>Willkommen!</h3><div>Schön, dass du da bist. Klick auf ein Projekt, die Demos laufen direkt hier im Browser.</div></div>
-<div class="box"><h3>Neuigkeiten</h3><div><b>11.12.2026</b> <span class="blink">NEU!</span><br>Zwei neue Plakate, eins davon bewegt sich. <a data-p="plakate">Ansehen »</a><br><br><b>08.12.2026</b><br>Die Seite sieht jetzt aus wie 2001. Fast alles lässt sich anklicken: die Uhr, der Papierkorb, die Systemsteuerung.<br><br><b>Gesucht</b><br>Werkstudentenstelle, in der Gestaltung und Code zusammengehören. <a data-p="kontakt">Schreib mir »</a></div></div>
+<div class="box"><h3>Neuigkeiten</h3><div><b>11.12.2026</b> <span class="blink">NEU!</span><br>Drei neue Plakate, eins davon bewegt sich. Jede Plakat-Serie hat jetzt ihre eigene Seite. <a data-p="plakate">Ansehen »</a><br><br><b>08.12.2026</b><br>Die Seite sieht jetzt aus wie 2001. Fast alles lässt sich anklicken: die Uhr, der Papierkorb, die Systemsteuerung.<br><br><b>Gesucht</b><br>Werkstudentenstelle, in der Gestaltung und Code zusammengehören. <a data-p="kontakt">Schreib mir »</a></div></div>
 <div class="box"><h3>Besucher</h3><div>Du bist Besucher Nr.<br><span class="counter">${[...n].map(c=>`<i>${c}</i>`).join('')}</span></div></div></aside></div>
 <div class="hp-foot"><span>© 2026 Jonas Pilling</span><span>Optimiert für 1024×768 und echte Browser</span></div>
 </div></div>`}
+/* Projekte mit Unterseiten (Plakate): Ansicht 0 ist die Übersicht, 1..n die Serien */
+const subView=p=>p.sub&&p.sub[B.view-1]?+B.view:0;
+const subIdx=(id,v)=>{const p=PR.find(x=>x.id===id);if(p?.sub&&v&&isNaN(v))return p.sub.findIndex(x=>x.id===v)+1;return +v||0};
+function posterGrid(sr){const auto=matchMedia('(prefers-reduced-motion: reduce)').matches?'':' autoplay';
+  return `<div class="posters">${PICS.map((x,i)=>x.g==='Plakate'&&x.sr===sr?`<figure class="poster${x.vid?' vid':''}"><button data-pv="${i}" title="${esc(x.c)}">${x.vid?`<video src="${x.vid}" poster="${x.src}" aria-label="${esc(x.c)}" muted loop playsinline preload="none"${auto}></video>`:`<img src="${x.src}" alt="${esc(x.c)}" loading="lazy">`}</button><figcaption>${esc(x.c)}</figcaption></figure>`:'').join('')}</div>`}
+function seriesPage(p){const S=p.sub,k=subView(p);
+  if(!k)return `<div class="doc" style="padding-bottom:0"><h1>${esc(p.n)}</h1><p>${esc(p.s)}</p></div>`+S.map((x,j)=>`<section class="pser"><div class="doc"><h2><button data-v="${j+1}" title="Zur Serie ${esc(x.n)}">${esc(x.n)} ›</button><small>${esc(x.k)}</small></h2></div>${posterGrid(j)}</section>`).join('');
+  const x=S[k-1],prev=S[k-2],next=S[k];
+  return `<div class="doc" style="padding-bottom:0"><p class="crumb"><button data-v="0">${esc(p.n)}</button> › ${esc(x.n)}</p><h1>${esc(x.n)}</h1><p>${esc(x.s)}</p><table>${x.f.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></div>${posterGrid(k-1)}
+  <div class="doc pser-nav"><button data-v="${prev?k-1:0}">« ${esc(prev?prev.n:'Alle '+p.n)}</button><button data-v="${next?k+1:0}">${esc(next?next.n:'Alle '+p.n)} »</button></div>`}
 function projectPage(p){
   const custom=String(B.view).includes('/');
-  const views=p.v.length?`<div class="pbox hi"><h4>Ansichten</h4><div><ul>${p.v.map((v,k)=>`<li><button data-v="${k}" aria-pressed="${k===B.view}">${IC.view}${esc(v[0])}</button></li>`).join('')}<li><button data-ext="1">${IC.ext}Im neuen Fenster</button></li></ul></div></div>`:'';
+  const views=p.v.length?`<div class="pbox hi"><h4>Ansichten</h4><div><ul>${p.v.map((v,k)=>`<li><button data-v="${k}" aria-pressed="${k===B.view}">${IC.view}${esc(v[0])}</button></li>`).join('')}<li><button data-ext="1">${IC.ext}Im neuen Fenster</button></li></ul></div></div>`:
+   p.sub?`<div class="pbox hi"><h4>Ansichten</h4><div><ul>${['Übersicht',...p.sub.map(x=>x.n)].map((n,k)=>`<li><button data-v="${k}" aria-pressed="${k===subView(p)}">${IC.view}${esc(n)}</button></li>`).join('')}</ul></div></div>`:'';
   const stage=p.v.length?`<iframe src="${custom?B.view:p.v[B.view][1]}" title="${esc(p.n)}" allow="fullscreen; autoplay"></iframe>`:
-   `<div style="position:absolute;inset:0;overflow:auto" class="xs"><div class="doc" style="padding-bottom:0"><h1>Plakate</h1><p>${esc(p.s)}</p></div><div class="posters">${PICS.map((x,i)=>x.g==='Plakate'?`<figure class="poster${x.vid?' vid':''}"><button data-pv="${i}" title="${esc(x.c)}">${x.vid?`<video src="${x.vid}" poster="${x.src}" aria-label="${esc(x.c)}" muted loop playsinline preload="none"${matchMedia('(prefers-reduced-motion: reduce)').matches?'':' autoplay'}></video>`:`<img src="${x.src}" alt="${esc(x.c)}" loading="lazy">`}</button><figcaption>${esc(x.c)}</figcaption></figure>`:'').join('')}</div></div>`;
+   `<div style="position:absolute;inset:0;overflow:auto" class="xs">${p.sub?seriesPage(p):''}</div>`;
   return `<div class="pp${B.pane?' '+B.pane+'-pane':''}"><aside class="pane xs">
   <div class="pbox hi"><h4>${esc(p.a)}</h4><div><p><b>${esc(p.n)}</b></p><p>${esc(p.s)}</p></div></div>
   ${views}
@@ -329,7 +342,7 @@ function openViewer(i=0,show=false){const w=openWin('viewer',{title:'Bild- und F
       if(v==='prev'||v==='next'){stop();w.go(w.i+(v==='next'?1:-1))}else if(v==='fit')st.classList.remove('orig');else if(v==='actual')st.classList.add('orig');
       else if(v==='slide'){if(w.show)stop();else{w.show=setInterval(()=>w.go(w.i+1),3000);e.target.closest('.tb').classList.add('on')}}
       else if(v==='rotR'||v==='rotL'){w.rot+=v==='rotR'?90:-90;w.draw()}else if(v==='wall')setWall('pic:'+p.n);
-      else if(v==='proj')p.src2?openBrowser('terrace',p.src2):openBrowser(p.p);else if(v==='folder')exNav('bilder');
+      else if(v==='proj')p.src2?openBrowser('terrace',p.src2):openBrowser(p.p,p.sr!=null?p.sr+1:0);else if(v==='folder')exNav('bilder');
       else if(v==='del')msgbox('Löschen',`„${esc(p.n)}“ gehört zu einem Projekt und bleibt hier.`,'warn');else if(v==='mail')OPEN.mail({subject:p.n,body:`${p.c}\n${p.src2?HOST+'terrace':HOST+(p.p||'')}`})});
     w.el.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stop();w.go(w.i+1)}else if(e.key==='ArrowLeft'){stop();w.go(w.i-1)}});
     w.el.tabIndex=-1;
@@ -836,7 +849,7 @@ Object.assign(OPEN,{browser:()=>openBrowser(SET.home),projekte:()=>openExplorer(
 applyWall();renderIcons();renderPics();
 function openDeep(deep,view){
   if(deep==='desktop'){}else if(deep==='start')openStart();else if(deep==='shutdown')shutDialog(false);else if(LOC[deep])openExplorer(deep);
-  else if(PR.some(p=>p.id===deep)||PAGES[deep])openBrowser(deep,+view||0);else if(OPEN[deep]&&deep!=='ig')OPEN[deep]();else openBrowser('home')}
+  else if(PR.some(p=>p.id===deep)||PAGES[deep])openBrowser(deep,subIdx(deep,view));else if(OPEN[deep]&&deep!=='ig')OPEN[deep]();else openBrowser('home')}
 const parseHash=()=>decodeURIComponent(location.hash.slice(1)).split('/');
 {const [deep,deepView]=parseHash();
 /* Nach jedem Laden zuerst die Anmeldung; ein Link wie #terrace öffnet sich danach */
