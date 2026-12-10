@@ -150,8 +150,8 @@ return `<div class="hp"><div class="hp-wrap">
 /* Projekte mit Unterseiten (Plakate): Ansicht 0 ist die Übersicht, 1..n die Serien */
 const subView=p=>p.sub&&p.sub[B.view-1]?+B.view:0;
 const subIdx=(id,v)=>{const p=PR.find(x=>x.id===id);if(p?.sub&&v&&isNaN(v))return p.sub.findIndex(x=>x.id===v)+1;return +v||0};
-function posterGrid(sr){const auto=matchMedia('(prefers-reduced-motion: reduce)').matches?'':' autoplay';
-  return `<div class="posters">${PICS.map((x,i)=>x.g==='Plakate'&&x.sr===sr?`<figure class="poster${x.vid?' vid':''}"><button data-pv="${i}" title="${esc(x.c)}">${x.vid?`<video src="${x.vid}" poster="${x.src}" aria-label="${esc(x.c)}" muted loop playsinline preload="none"${auto}></video>`:`<img src="${x.src}" alt="${esc(x.c)}" loading="lazy">`}</button><figcaption>${esc(x.c)}</figcaption></figure>`:'').join('')}</div>`}
+function posterGrid(sr){
+  return `<div class="posters">${PICS.map((x,i)=>x.g==='Plakate'&&x.sr===sr?`<figure class="poster${x.vid?' vid':''}"><button data-pv="${i}" title="${esc(x.c)}"><img src="${x.src}" alt="${esc(x.c)}" loading="lazy">${x.vid?'<span class="play">▶ Video</span>':''}</button><figcaption>${esc(x.c)}</figcaption></figure>`:'').join('')}</div>`}
 function seriesPage(p){const S=p.sub,k=subView(p);
   if(!k)return `<div class="doc" style="padding-bottom:0"><h1>${esc(p.n)}</h1><p>${esc(p.s)}</p></div>`+S.map((x,j)=>`<section class="pser"><div class="doc"><h2><button data-v="${j+1}" title="Zur Serie ${esc(x.n)}">${esc(x.n)} ›</button><small>${esc(x.k)}</small></h2></div>${posterGrid(j)}</section>`).join('');
   const x=S[k-1],prev=S[k-2],next=S[k];
