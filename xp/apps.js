@@ -141,7 +141,7 @@ return `<div class="hp"><div class="hp-wrap">
 <nav class="hp-nav"><a data-p="home">Startseite</a><a data-p="ueber">Über mich</a><a data-p="lebenslauf">Lebenslauf</a><a data-p="kontakt">Kontakt</a><a data-open="projekte">Projekt-Ordner</a></nav>
 <div class="hp-grid"><main><h2>Meine Projekte</h2><div class="cards">${PR.map(p=>{const t=thumbUrl(p);return `<button class="card" data-p="${p.id}"><span class="th" ${t?`style="background-image:url('${t}')"`:''}>${t?'':IC[p.ic]}</span><span><b>${esc(p.n)}</b><small>${esc(p.a)}</small><p>${esc(p.s.split('. ')[0])}.</p></span></button>`}).join('')}</div></main>
 <aside><div class="box"><h3>Willkommen!</h3><div>Schön, dass du da bist. Klick auf ein Projekt, die Demos laufen direkt hier im Browser.</div></div>
-<div class="box"><h3>Neuigkeiten</h3><div><b>08.12.2026</b> <span class="blink">NEU!</span><br>Die Seite sieht jetzt aus wie 2001. Fast alles lässt sich anklicken: die Uhr, der Papierkorb, die Systemsteuerung.<br><br><b>Gesucht</b><br>Werkstudentenstelle, in der Gestaltung und Code zusammengehören. <a data-p="kontakt">Schreib mir »</a></div></div>
+<div class="box"><h3>Neuigkeiten</h3><div><b>11.12.2026</b> <span class="blink">NEU!</span><br>Zwei neue Plakate, eins davon bewegt sich. <a data-p="plakate">Ansehen »</a><br><br><b>08.12.2026</b><br>Die Seite sieht jetzt aus wie 2001. Fast alles lässt sich anklicken: die Uhr, der Papierkorb, die Systemsteuerung.<br><br><b>Gesucht</b><br>Werkstudentenstelle, in der Gestaltung und Code zusammengehören. <a data-p="kontakt">Schreib mir »</a></div></div>
 <div class="box"><h3>Besucher</h3><div>Du bist Besucher Nr.<br><span class="counter">${[...n].map(c=>`<i>${c}</i>`).join('')}</span></div></div></aside></div>
 <div class="hp-foot"><span>© 2026 Jonas Pilling</span><span>Optimiert für 1024×768 und echte Browser</span></div>
 </div></div>`}
@@ -149,7 +149,7 @@ function projectPage(p){
   const custom=String(B.view).includes('/');
   const views=p.v.length?`<div class="pbox hi"><h4>Ansichten</h4><div><ul>${p.v.map((v,k)=>`<li><button data-v="${k}" aria-pressed="${k===B.view}">${IC.view}${esc(v[0])}</button></li>`).join('')}<li><button data-ext="1">${IC.ext}Im neuen Fenster</button></li></ul></div></div>`:'';
   const stage=p.v.length?`<iframe src="${custom?B.view:p.v[B.view][1]}" title="${esc(p.n)}" allow="fullscreen; autoplay"></iframe>`:
-   `<div style="position:absolute;inset:0;overflow:auto" class="xs"><div class="doc" style="padding-bottom:0"><h1>Plakate</h1><p>${esc(p.s)}</p></div><div class="posters">${PICS.map((x,i)=>x.g==='Plakate'?`<figure class="poster"><button data-pv="${i}" title="${esc(x.c)}"><img src="${x.src}" alt="${esc(x.c)}" loading="lazy"></button><figcaption>${esc(x.c)}</figcaption></figure>`:'').join('')}</div></div>`;
+   `<div style="position:absolute;inset:0;overflow:auto" class="xs"><div class="doc" style="padding-bottom:0"><h1>Plakate</h1><p>${esc(p.s)}</p></div><div class="posters">${PICS.map((x,i)=>x.g==='Plakate'?`<figure class="poster${x.vid?' vid':''}"><button data-pv="${i}" title="${esc(x.c)}">${x.vid?`<video src="${x.vid}" poster="${x.src}" aria-label="${esc(x.c)}" muted loop playsinline preload="none"${matchMedia('(prefers-reduced-motion: reduce)').matches?'':' autoplay'}></video>`:`<img src="${x.src}" alt="${esc(x.c)}" loading="lazy">`}</button><figcaption>${esc(x.c)}</figcaption></figure>`:'').join('')}</div></div>`;
   return `<div class="pp${B.pane?' '+B.pane+'-pane':''}"><aside class="pane xs">
   <div class="pbox hi"><h4>${esc(p.a)}</h4><div><p><b>${esc(p.n)}</b></p><p>${esc(p.s)}</p></div></div>
   ${views}
@@ -317,7 +317,7 @@ function renderEx(w){const L=LOC[w.loc],q=s=>w.body.querySelector(s),view=curVie
 /* ---------- Bildanzeige ---------- */
 function openViewer(i=0,show=false){const w=openWin('viewer',{title:'Bild- und Faxanzeige',icon:'img',exe:'rundll32.exe',w:Math.min(780,deskEl.clientWidth-40),h:Math.min(600,deskEl.clientHeight-30),x:160,y:24,onClose:()=>clearInterval(w.show)});
   if(!w.body.childElementCount){
-    w.body.innerHTML=`<div class="iv"><div class="ivstage xs"><img alt=""></div><div class="ivcap"></div><div class="ivbar">
+    w.body.innerHTML=`<div class="iv"><div class="ivstage xs"><img alt=""><video muted loop playsinline controls hidden></video></div><div class="ivcap"></div><div class="ivbar">
     <button class="tb" data-v="prev" title="Vorheriges Bild (Nach-links)">${IC.back}</button><button class="tb" data-v="next" title="Nächstes Bild (Nach-rechts)">${IC.fwd}</button><span class="tsep"></span>
     <button class="tb" data-v="fit" title="Größe anpassen">${IC.fit}</button><button class="tb" data-v="actual" title="Originalgröße">${IC.actual}</button><button class="tb" data-v="slide" title="Diashow starten">${IC.slideshow}</button><span class="tsep"></span>
     <button class="tb" data-v="rotR" title="Im Uhrzeigersinn drehen">${IC.rotR}</button><button class="tb" data-v="rotL" title="Gegen den Uhrzeigersinn drehen">${IC.rotL}</button><span class="tsep"></span>
@@ -333,7 +333,9 @@ function openViewer(i=0,show=false){const w=openWin('viewer',{title:'Bild- und F
       else if(v==='del')msgbox('Löschen',`„${esc(p.n)}“ gehört zu einem Projekt und bleibt hier.`,'warn');else if(v==='mail')OPEN.mail({subject:p.n,body:`${p.c}\n${p.src2?HOST+'terrace':HOST+(p.p||'')}`})});
     w.el.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stop();w.go(w.i+1)}else if(e.key==='ArrowLeft'){stop();w.go(w.i-1)}});
     w.el.tabIndex=-1;
-    w.draw=()=>{const p=PICS[w.i],img=w.body.querySelector('img');img.src=p.src;img.alt=p.c;img.style.transform=`rotate(${w.rot}deg)`;w.body.querySelector('.ivcap').textContent=`${p.c}  ·  Bild ${w.i+1} von ${PICS.length}`;setTitle(w,p.n+' – Bild- und Faxanzeige')};
+    w.draw=()=>{const p=PICS[w.i],img=w.body.querySelector('img'),vid=w.body.querySelector('video');img.src=p.src;img.alt=p.c;img.hidden=!!p.vid;vid.hidden=!p.vid;
+      if(p.vid){if(vid.getAttribute('src')!==p.vid){vid.src=p.vid;vid.poster=p.src;vid.setAttribute('aria-label',p.c);vid.play().catch(()=>{})}}else if(vid.hasAttribute('src')){vid.pause();vid.removeAttribute('src');vid.load()}
+      img.style.transform=vid.style.transform=`rotate(${w.rot}deg)`;w.body.querySelector('.ivcap').textContent=`${p.c}  ·  Bild ${w.i+1} von ${PICS.length}`;setTitle(w,p.n+' – Bild- und Faxanzeige')};
     w.go=j=>{w.i=(j+PICS.length)%PICS.length;w.rot=0;w.body.querySelector('.ivstage').classList.remove('orig');w.draw()};
   }
   w.go(Math.max(0,Math.min(PICS.length-1,i)));w.el.focus();

@@ -21,7 +21,7 @@ const PR=[
  v:[['Karte','demos/terrace/index.html'],['Stadion','demos/terrace/items/veltins-arena.html']],
  f:[['Stadien','12'],['Versionen','2']],m:[['Rolle','Konzept, Gestaltung, Code'],['Technik','Next.js, React, Leaflet']]},
 {id:'plakate',n:'Plakate',a:'Grafikdesign',ic:'poster',k:'Plakate und Typografie',
- s:'Vier Plakate: ein Derby-Plakat für einen Badmintonverein und drei Typografie-Plakate über zensierte Einsatzberichte.',v:[],f:[['Plakate','4']],m:[['Werkzeuge','Illustrator, Photoshop, InDesign']]}
+ s:'Sechs Plakate: zwei für die Badminton-Abteilung des TSV Haunstetten, ein Spieltagsplakat zu Eintracht Frankfurt gegen den FC Augsburg, das sich als 3D-Szene auch bewegt, und drei Typografie-Plakate über zensierte Einsatzberichte.',v:[],f:[['Plakate','6'],['Animation','1']],m:[['Werkzeuge','Illustrator, Photoshop, InDesign, Blender']]}
 ];
 const tech=p=>(p.m.find(x=>x[0]==='Technik'||x[0]==='Werkzeuge')||['',''])[1];
 const role=p=>(p.m.find(x=>x[0]==='Rolle')||['','–'])[1];
@@ -35,7 +35,7 @@ const TOOLS=[
  {n:'Adobe InDesign',c:'design',d:'Layouts für Druck und Bildschirm.',u:'Plakate, Layouts'},
  {n:'Adobe Premiere Pro',c:'video',d:'Videoschnitt, unter anderem Aftermovies von Reisen.',u:'Videoproduktion'},
  {n:'Adobe After Effects',c:'video',d:'Effekte und Animationen im Video.',u:'Videoproduktion'},
- {n:'Blender',c:'3d',d:'3D-Elemente für Videos.',u:'Videoproduktion'},
+ {n:'Blender',c:'3d',d:'3D-Elemente für Videos und Plakate.',u:'Videoproduktion, Plakat Heimspiel'},
  {n:'Microsoft Office',c:'office',d:'Dokumente, Tabellen, Präsentationen.',u:'Studium'},
  {n:'HTML und CSS',c:'code',d:'Websites von der Idee bis zur Umsetzung.',u:'Alle Webprojekte',lvl:'Sicher'},
  {n:'JavaScript',c:'code',d:'Interaktion, Shop-Logik, Dashboards. Auch diese Seite ist reines JavaScript ohne Framework.',u:'Klebekunst, Cargarantie, diese Seite'},
@@ -56,9 +56,12 @@ const TRIPS=[['2026-02-14','Frankfurt → Köln',221],['2026-02-15','Köln → F
 const STADIUMS=[['waldstadion','Waldstadion Frankfurt','jpeg'],['veltins-arena','Veltins-Arena Gelsenkirchen','jpeg'],['allianz-arena','Allianz Arena München','jpeg'],['olympiastadion-berlin','Olympiastadion Berlin','jpeg'],
  ['mewa-arena-mainz','MEWA Arena Mainz','jpg'],['wwk-arena','WWK-Arena Augsburg','jpeg'],['tivoli','Tivoli Stadion Innsbruck','jpeg'],['stadion-boellenfalltor','Stadion am Böllenfalltor','jpg'],
  ['alfred-kunze-sportpark','Alfred-Kunze-Sportpark','jpg'],['andreas-wimmer-arena','Andreas Wimmer Arena','jpg'],['hans-ludwig-stadion','Hans-Ludwig-Stadion','jpeg'],['sportpark-höhenberg','Sportpark Höhenberg','jpg']];
-const POSTERS=[['derby','Plakat Derby TSV Haunstetten.jpg','Plakat: Derby, TSV Haunstetten gegen TV Augsburg, Badminton'],['typo-1','Typo-Plakat 1 Route Irish.jpg','Typografie-Plakat 1 von 3: Einsatzbericht Route Irish, Bagdad 2006'],['typo-2','Typo-Plakat 2 Fallujah.jpg','Typografie-Plakat 2 von 3: Einsatzbericht Fallujah 2007'],['typo-3','Typo-Plakat 3 Bagdad.jpg','Typografie-Plakat 3 von 3: Einsatzbericht Bagdad 2007']];
+/* [Datei in images/poster, Name, Beschriftung, optional Video] */
+const POSTERS=[['derby','Plakat Derby TSV Haunstetten.jpg','Plakat: Derby, TSV Haunstetten gegen TV Augsburg, Badminton'],['meisterschaft','Plakat Meisterschaft TSV Haunstetten.jpg','Plakat: Spiel um die Meisterschaft, TSV Haunstetten, Badminton, 11.04.26'],
+ ['heimspiel','Plakat Heimspiel SGE FCA.jpg','Plakat: Heimspiel Eintracht Frankfurt gegen FC Augsburg im Waldstadion, 3D-Szene, als Animation','heimspiel.mp4'],
+ ['typo-1','Typo-Plakat 1 Route Irish.jpg','Typografie-Plakat 1 von 3: Einsatzbericht Route Irish, Bagdad 2006'],['typo-2','Typo-Plakat 2 Fallujah.jpg','Typografie-Plakat 2 von 3: Einsatzbericht Fallujah 2007'],['typo-3','Typo-Plakat 3 Bagdad.jpg','Typografie-Plakat 3 von 3: Einsatzbericht Bagdad 2007']];
 const PICS=[
- ...POSTERS.map(([id,n,c])=>({n,src:'images/poster/'+id+'.jpg',g:'Plakate',c,p:'plakate'})),
+ ...POSTERS.map(([id,n,c,vid])=>({n,src:'images/poster/'+id+'.jpg',g:'Plakate',c,p:'plakate',...(vid?{vid:'images/poster/'+vid}:{})})),
  {n:'Shirt-Drop.jpg',src:'xp/img/shirt-drop.jpg',g:'Klebekunst',c:'Klebekunst: Shirt-Drop mit Rückenprint',p:'klebekunst'},
  {n:'Sticker Rebelling Kids.jpg',src:'xp/img/sticker-rebelling-kids.jpg',g:'Klebekunst',c:'Klebekunst: Sticker „Rebelling Kids“, Drop 1',p:'klebekunst'},
  {n:'Sticker Waldstadion.png',src:'demos/klebekunst/images/sticker1.png',g:'Klebekunst',c:'Klebekunst: Sticker „Waldstadion“',p:'klebekunst',v:1},

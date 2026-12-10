@@ -287,7 +287,7 @@ select.xpinput:focus-visible{outline:0;box-shadow:inset 0 0 0 1px #fff,inset 0 0
 .pstage{flex:1;min-width:0;position:relative;background:#fff}
 .pstage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;padding:20px 30px 30px;max-width:1100px}
-.posters{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.poster{margin:0}.poster button{all:unset;display:block;cursor:pointer;aspect-ratio:1/1.414;border:1px solid #999;box-shadow:3px 3px 0 #ccc;overflow:hidden;background:#fff}.poster img{display:block;width:100%;height:100%;object-fit:cover}.poster figcaption{font-size:11px;color:#444;margin-top:6px}
+.posters{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.poster{margin:0}.poster button{all:unset;display:block;cursor:pointer;aspect-ratio:1/1.414;border:1px solid #999;box-shadow:3px 3px 0 #ccc;overflow:hidden;background:#fff}.poster img,.poster video{display:block;width:100%;height:100%;object-fit:cover}.poster.vid button{aspect-ratio:9/16;background:#111}.poster figcaption{font-size:11px;color:#444;margin-top:6px}
 .err{padding:30px 40px;font:12px/1.5 Verdana,Tahoma,sans-serif;max-width:660px}
 .err h1{font:normal 18px Verdana,sans-serif;display:flex;align-items:center;gap:10px;margin:0 0 12px}
 .err h1 svg{width:32px;height:32px;flex:none}
@@ -456,9 +456,10 @@ table.det td.th16{width:16px;height:16px;background:center/cover;flex:none;borde
 /* Bildanzeige */
 .iv{flex:1;display:flex;flex-direction:column;min-height:0;background:#fff;border-top:1px solid #aca899}
 .ivstage{flex:1;min-height:0;position:relative;overflow:auto;background:#fff}
-.ivstage img{position:absolute;inset:0;margin:auto;max-width:calc(100% - 20px);max-height:calc(100% - 20px);box-shadow:2px 2px 6px rgba(0,0,0,.3);transition:transform .2s}
+.ivstage img,.ivstage video{position:absolute;inset:0;margin:auto;max-width:calc(100% - 20px);max-height:calc(100% - 20px);box-shadow:2px 2px 6px rgba(0,0,0,.3);transition:transform .2s}
 .ivstage.orig{display:grid;place-items:safe center;padding:10px}
-.ivstage.orig img{position:static;max-width:none;max-height:none}
+.ivstage.orig img,.ivstage.orig video{position:static;max-width:none;max-height:none}
+.ivstage [hidden]{display:none}
 .ivcap{text-align:center;padding:3px;color:#555;border-top:1px solid #eee}
 .ivbar{flex:none;display:flex;justify-content:center;gap:2px;padding:4px;background:linear-gradient(#fafaf6,#e8e6da);border-top:1px solid #d6d2c2}
 .ivbar .tb svg{width:22px;height:22px}
